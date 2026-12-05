@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// Test runner.  node tests/run.mjs <unit|browser|real|all> [--keep]
+//
+//   unit     Node.js only: gesture classification, confirmation timing, rotation (no browser)
+//   browser  Python 3 + Playwright (Chromium): the page with TEST-ONLY stand-ins for three.js and MediaPipe
+//            (fast, deterministic) — interface, settings, music, gestures, rotation, layout, fonts
+//   real     Python 3 + Playwright + Google Chrome: real three.js (software GL) and the real MediaPipe runtime,
+//            WASM and model, worker and main-thread fallback, camera lifecycle, no third-party requests
+//
+// Builds two test sites under tests/.tmp/:
+//   dist-public  exactly what `npm run build` produces (public tracks only)
+//   dist-full    + the local-only track; if music-local/ has no file, a TEST-ONLY stand-in is used
+//                (a copy of a public track under the local file name) so the 3-track music tests can run
+// Results: tests/results/<suite>.txt and summary.json (git-ignored).
+// Environment: PYTHON (default python3 / python), XT_CHROME (Chrome for the real suites, default /usr/bin/google-chrome).
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { build, ROOT } from '../scripts/build.mjs';
+
+const T = join(ROOT, 'tests');
+const TMP = join(T, '.tmp');
+const RES = join(T, 'results');
+const what = process.argv[2] || 'unit';
+const PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const summary = [];
+
+function record(name, out, code) {
+  writeFileSync(join(RES, `${name}.txt`), out);
+  const fails = out.split('\n').filter(l => /^FAIL\b/.test(l));
+  const passes = out.split('\n').filter(l => /^PASS\b/.test(l)).length;
+  const tail = (out.match(/(\d+) passed, (\d+) failed/) || out.match(/passed (\d+) \/ (\d+)/) || [''])[0];
+  const ok = code === 0 && fails.length === 0;
+  summary.push({ suite: name, ok, passes, fails: fails.length, tail, exit: code });
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(30)} ${tail || `${passes} passed, ${fails.length} failed`}`);
+  for (const f of fails) console.log('       ' + f.slice(0, 200));
+}
+function run(name, cmd, args, opt = {}) {
+  const r = spawnSync(cmd, args, { cwd: opt.cwd || ROOT, env: { ...process.env, ...(opt.env || {}) }, encoding: 'utf8', timeout: opt.timeout || 1800000, maxBuffer: 64 << 20 });
+  record(name, (r.stdout || '') + (r.stderr ? '\n' + r.stderr : '') + (r.error ? '\n' + r.error.message : ''), r.status ?? 1);
+}
+
+function sites() {
+  const pub = build({ out: join(TMP, 'dist-public'), quiet: true });
+  // local-only track: real file if present, otherwise a TEST-ONLY stand-in
+  let musicDir = join(ROOT, 'music-local');
+  if (!existsSync(join(musicDir, 'original.mp3'))) {
+    musicDir = join(TMP, 'music-local-standin'); mkdirSync(musicDir, { recursive: true });
+    copyFileSync(join(ROOT, 'public', 'music', 'silent-night.mp3'), join(musicDir, 'original.mp3'));
+  }
+  const full = build({ out: join(TMP, 'dist-full'), localMusic: true, localMusicDir: musicDir, quiet: true });
+  console.log(`test sites: dist-public [${pub.tracks.map(t => t.id)}] · dist-full [${full.tracks.map(t => t.id)}]${musicDir.includes('standin') ? ' (stand-in local track)' : ''}`);
+}
+
+mkdirSync(RES, { recursive: true });
+if (what === 'unit' || what === 'all') {
+  for (const f of readdirSync(join(T, 'unit')).filter(f => f.endsWith('.mjs')).sort()) run(`unit-${f.replace(/\.mjs$/, '')}`, process.execPath, [join(T, 'unit', f)]);
+}
+if (what === 'browser' || what === 'all' || what === 'real') sites();
+const B = join(T, 'browser');
+const pub = join(TMP, 'dist-public'), full = join(TMP, 'dist-full');
+if (what === 'browser' || what === 'all') {
+  const py = (name, file, dist, env, timeout) => run(name, PY, [join(B, file), dist], { cwd: RES, env, timeout });
+  py('browser-func-public', 'func.py', pub);
+  py('browser-func', 'func.py', full);
+  py('browser-gesture-integration', 'gesture_integration.py', full);
+  py('browser-rotation', 'rotation.py', full);
+  py('browser-music', 'music.py', full);
+  py('browser-speeds', 'speeds.py', full);
+  py('browser-settings', 'settings.py', full);
+  py('browser-ui-layout', 'ui_layout.py', pub);
+  py('browser-font', 'font.py', pub);
+  // the autoplay suite needs a headed browser: on Linux without a display it runs under xvfb-run
+  const headless = process.platform === 'linux' && !process.env.DISPLAY;
+  if (headless) run('browser-music-autoplay', 'xvfb-run', ['-a', PY, join(B, 'music_autoplay.py'), full], { cwd: RES });
+  else py('browser-music-autoplay', 'music_autoplay.py', full);
+}
+if (what === 'real' || what === 'all') {
+  const chrome = process.env.XT_CHROME || '/usr/bin/google-chrome';
+  const assets = join(TMP, 'hand-assets');
+  spawnSync(PY, [join(B, 'real', 'make_hand_assets.py'), assets], { cwd: B, stdio: 'ignore' });
+  const env = { XT_CHROME: chrome };
+  run('real-mediapipe', PY, [join(B, 'real', 'real_mediapipe.py'), pub, join(pub, 'vendor'), assets], { cwd: RES, env });
+  run('real-func-three', PY, [join(B, 'func.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
+  // timing-sensitive suite under software rendering, small window: informational on slow machines (see docs/DEVELOPMENT.md)
+  run('real-gesture-integration-small', PY, [join(B, 'gesture_integration.py'), full], { cwd: RES, env: { ...env, XT_VENDOR: join(full, 'vendor'), XT_THREE: 'real', XT_VIEW: '480x300' } });
+}
+writeFileSync(join(RES, 'summary.json'), JSON.stringify({ when: new Date().toISOString(), suites: summary }, null, 2));
+if (!process.argv.includes('--keep') && what !== 'unit') rmSync(TMP, { recursive: true, force: true });
+const bad = summary.filter(s => !s.ok);
+console.log(bad.length ? `\n${bad.length} suite(s) with failures` : `\nall ${summary.length} suites passed`);
+process.exitCode = bad.length ? 1 : 0;

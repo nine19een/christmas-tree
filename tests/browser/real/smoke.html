@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body><script type="module">
+// TEST ONLY · real MediaPipe on still test images through the SHIPPED gesture-worker.js — main thread and module Worker
+import { features, FingerClassifier } from '/_src/gesture/core.js';
+const abs = p => new URL(p, location.origin + '/').href;
+const msg = { type: 'init', bundle: abs('vendor/mediapipe/tasks-vision/1.3.0/vision_bundle.mjs'), wasm: abs('vendor/mediapipe/tasks-vision/1.3.0/wasm'),
+  model: abs('vendor/mediapipe/models/hand_landmarker.task'), delegate: 'CPU', hands: 1, minDetect: 0.5, minPresence: 0.5, minTracking: 0.5 };
+async function load(n) { const im = new Image(); im.src = '/_assets/' + n; await im.decode(); const c = document.createElement('canvas'); c.width = 320; c.height = 240; c.getContext('2d').drawImage(im, 0, 0, 320, 240); return c; }
+const cls = h => { if (!h) return null; const r = new FingerClassifier().update(features({ image: h.image, world: h.world, aspect: 4 / 3 }).ext, 0); return { label: r.label, ext: r.ext.map(v => +v.toFixed(2)) }; };
+const blank = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 240; return c; };
+window.run = async names => {
+  const out = { main: {}, worker: {} }; let ts = 1;
+  const eng = await (await import('/gesture-worker.js')).createEngine(msg); out.mainInfo = eng.info;
+  for (const n of names) {
+    const c = await load(n); let r; for (let k = 0; k < 3; k++) r = eng.run(c, ts += 40);
+    const h = r.hands[0];
+    out.main[n] = { hands: r.hands.length, n: h ? h.image.length : 0, world: h && h.world ? h.world.length : 0, score: h ? +h.score.toFixed(2) : null, ms: +r.ms.toFixed(1), cls: cls(h) };
+    eng.run(blank(), ts += 2000);
+  }
+  const w = new Worker('/gesture-worker.js', { type: 'module' });
+  const call = (m, tr) => new Promise(res => { w.onmessage = e => res(e.data); w.postMessage(m, tr || []); });
+  out.workerInfo = (await call(msg)).info; let seq = 0;
+  for (const n of names) {
+    const c = await load(n); let r; for (let k = 0; k < 3; k++) { const b = await createImageBitmap(c); r = await call({ type: 'frame', bitmap: b, t: ts += 40, seq: ++seq }, [b]); }
+    const h = r.hands && r.hands[0]; out.worker[n] = { hands: r.hands ? r.hands.length : -1, error: r.message || null, cls: cls(h) };
+    const b = await createImageBitmap(blank()); await call({ type: 'frame', bitmap: b, t: ts += 2000, seq: ++seq }, [b]);
+  }
+  w.terminate(); return out;
+};
+</script>

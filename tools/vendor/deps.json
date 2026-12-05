@@ -1,0 +1,78 @@
+{
+  "comment": "Pinned self-hosted runtime (refreshed with tools/vendor/fetch_vendor.py; destinations relative to public/). Packages come from the npm registry (official) or its npmmirror copy; every tarball is checked against the registry's sha512 integrity before use. 'keep' lists exactly the files the page loads. The model comes only from Google's official MediaPipe model storage (or a copy downloaded from there).",
+  "registries": [
+    "https://registry.npmjs.org",
+    "https://registry.npmmirror.com"
+  ],
+  "packages": [
+    {
+      "name": "three",
+      "version": "0.182.0",
+      "dest": "vendor/three/0.182.0",
+      "keep": [
+        "LICENSE",
+        "package.json",
+        "build/three.module.js",
+        "build/three.core.js",
+        "build/three.module.min.js",
+        "build/three.core.min.js",
+        "examples/jsm/postprocessing/EffectComposer.js",
+        "examples/jsm/postprocessing/RenderPass.js",
+        "examples/jsm/postprocessing/UnrealBloomPass.js",
+        "examples/jsm/postprocessing/OutputPass.js",
+        "examples/jsm/postprocessing/ShaderPass.js",
+        "examples/jsm/postprocessing/MaskPass.js",
+        "examples/jsm/postprocessing/Pass.js",
+        "examples/jsm/shaders/CopyShader.js",
+        "examples/jsm/shaders/LuminosityHighPassShader.js",
+        "examples/jsm/shaders/OutputShader.js"
+      ],
+      "require": [
+        "build/three.module.js",
+        "build/three.core.js",
+        "build/three.module.min.js",
+        "build/three.core.min.js",
+        "examples/jsm/postprocessing/EffectComposer.js",
+        "examples/jsm/postprocessing/RenderPass.js",
+        "examples/jsm/postprocessing/UnrealBloomPass.js",
+        "examples/jsm/postprocessing/OutputPass.js",
+        "examples/jsm/postprocessing/ShaderPass.js",
+        "examples/jsm/postprocessing/MaskPass.js",
+        "examples/jsm/postprocessing/Pass.js",
+        "examples/jsm/shaders/CopyShader.js",
+        "examples/jsm/shaders/LuminosityHighPassShader.js",
+        "examples/jsm/shaders/OutputShader.js"
+      ]
+    },
+    {
+      "name": "@mediapipe/tasks-vision",
+      "version": "1.3.0",
+      "dest": "vendor/mediapipe/tasks-vision/1.3.0",
+      "keep": [
+        "LICENSE",
+        "package.json",
+        "vision_bundle.mjs",
+        "wasm/"
+      ],
+      "require": [
+        "vision_bundle.mjs",
+        "wasm/vision_wasm_internal.js",
+        "wasm/vision_wasm_internal.wasm",
+        "wasm/vision_wasm_module_internal.js",
+        "wasm/vision_wasm_module_internal.wasm"
+      ]
+    }
+  ],
+  "model": {
+    "name": "hand_landmarker.task",
+    "dest": "vendor/mediapipe/models/hand_landmarker.task",
+    "urls": [
+      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+    ],
+    "entries": [
+      "hand_detector.tflite",
+      "hand_landmarks_detector.tflite"
+    ],
+    "minBytes": 1000000
+  }
+}
