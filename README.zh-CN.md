@@ -1,66 +1,73 @@
 **中文** / [ENG](README.md)
 
-# 手势交互 3D 圣诞树
+# Gesture 3D Christmas Tree · V2.0
 
-一个把发光的 3D 圣诞树、本地照片、手势和背景音乐组合起来的浏览器演示。添加照片后，可以张手让树散开，再用捏合手势放大查看照片。
+一棵由九万颗光点组成、会回应手势的圣诞树，在浏览器里运行。握拳，光点聚成一棵树；张开手，散作一条螺旋银河；伸出一、二、三根手指，送出三种祝福。每一颗光点始终是它自己，只是换了位置。
 
-[在线体验](https://christmas-tree-phi-seven.vercel.app) · [B 站演示视频](https://www.bilibili.com/video/BV1XALD6TETr/)
+> **当前状态：** `feat/v2-rebuild` 分支上的 `v2.0.0-rc.1` 候选版本。`main` 分支和线上站点仍是 V1。正式发布前的待办见 [docs/RELEASE.md](docs/RELEASE.md)。
 
-![深色背景中的绿色发光圣诞树，树顶有一颗明亮的星星](tree.jpg)
+## 功能
 
-图片和链接均保留自原项目；本次未重新验证远端演示、视频是否可访问，以及是否对应当前版本。
+- **五种形态，同一套粒子：**
+  - 圣诞树、螺旋银河、花环祝福 “Merry / Christmas”、冬夜祝福、雪花纹章。
+  - 每次转场都从粒子当前所在的位置出发，任何时刻、任何视角都可以中途打断。
+- **手势识别在本机完成：**
+  - MediaPipe Hand Landmarker 在 Web Worker 中运行，Worker 不可用时自动退回主线程。
+  - 手势需要短暂停留才会确认，手只是路过不会误触发。
+  - 移动手可以旋转画面，带惯性，也会抑制收手时的回摆。
+  - 设备较慢时自动降低推理频率。
+- **也支持鼠标、触屏和键盘：**
+  - 拖动旋转，或点击左侧光点切换形态。
+  - 快捷键：`T` `G` `1` `2` `3` 切换形态，`C` 手势，`V` 画面，`M` 音乐，`S` 飘雪，`R` 复位，`I` 沉浸，`F` 全屏，`H` 指南。
+- **设置：**
+  - 配色：翡翠金、霜银、香槟玫瑰、午夜铜四套预设，另有一套可自定义的三色配色。
+  - 画质：自动、流畅、均衡、精致，切换时即时生效，不刷新页面。
+  - 自转速度和飘雪速度。
+  - 背景音乐：可调音量，站点随附两首公开授权的曲目，见 [CREDITS.md](CREDITS.md)。
+- **响应式布局：** 适配桌面、手机竖屏和手机横屏；不支持 WebGL 2 时显示静态海报。
 
-## 体验流程
+## 隐私
 
-1. 使用带有可用摄像头的桌面浏览器打开页面，允许摄像头访问以启用手势识别。
-2. 点击 **Add Photo**，选择一张本地图片。重复操作可添加多张；当前选择框每次只接收一张图片。
-3. 将一只手放在摄像头视野内，按下表切换场景。程序跟踪一只手，手势连续稳定三帧后才触发切换。
-4. 点击页面会尝试播放循环背景音乐，实际开始时间受浏览器播放限制影响。
-
-| 手势 | 场景变化 |
-| --- | --- |
-| 握拳 | 粒子聚合成树形（`TREE`） |
-| 张手 | 圣诞树散开（`EXPLODED`） |
-| 散开状态下捏合 | 进入照片聚焦（`FOCUS`），放大最靠近屏幕中心的照片 |
-
-也可以用鼠标拖动旋转场景；缩放和平移已禁用。按 **0** 隐藏 **Add Photo** 控件，按 **1** 恢复显示。
-
-照片通过浏览器 object URL 加载，仅保存在页面内存中。当前应用没有照片上传 API、照片集保存或单张删除控制；刷新或关闭页面会丢失已添加的照片。
+- 开启手势之前摄像头**不会打开**，开启状态也不会被记住。
+- 画面只在本机的 Web Worker 中处理，图像和手部关键点都不会离开浏览器。
+- three.js、MediaPipe 运行库和模型、字体、音乐全部来自本站。不使用第三方 CDN，不访问 Google 服务，没有统计分析，不使用 Cookie。
+- 手势运行库和模型（约 23 MB，压缩传输约 10 MB）只在第一次开启手势时下载。
+- `localStorage` 只保存画面和音乐偏好。
 
 ## 本地运行
 
-使用 **Node.js >=22.12.0** 和 **npm >=10.5.1**。这一范围满足锁定依赖中 Vite、React 插件和 camera-controls 已声明的 engine 要求，并非最低版本实测结论。
+需要 Node.js 18.17 或更高版本。项目没有 npm 依赖，不需要 `npm install`。
 
 ```bash
 git clone https://github.com/nine19een/christmas-tree.git
 cd christmas-tree
-npm install
-npm run dev
+git switch feat/v2-rebuild
+npm run dev          # 打开 http://127.0.0.1:5173/ （加 ?dev=1 打开开发工具）
 ```
-
-打开 Vite 打印的本地地址，通常为 `http://localhost:5173`。仓库没有配置后端服务或 API 密钥。
-
-现有检查与构建命令为：
 
 ```bash
-npm run lint
-npm run build
-npm run preview
+npm run build        # 生成静态站点到 dist/
+npm run preview      # 在 http://127.0.0.1:4173/ 预览 dist/
+npm test             # 单元测试 + 仓库检查
 ```
 
-`build` 只运行 `vite build`，将静态资源输出到 `dist`，不执行 TypeScript 类型检查。仓库没有 `test` 脚本。本次文档核对未执行依赖安装、构建、lint、类型检查或浏览器交互；仅使用 Node.js 24.14.0 检查了 `eslint.config.js` 和 `scripts/copy-mediapipe-hands.cjs` 的语法，两项通过。
+在 `localhost` 上可以直接使用摄像头；用其他设备访问需要 HTTPS，例如 Vercel 的 Preview Deployment。浏览器测试、部署和素材工具见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
-维护依赖时，可用 `npm run copy:mediapipe-hands` 将已安装 MediaPipe 包内的模型、加载器和二进制文件复制到 `public/mediapipe/hands`，并覆盖现有副本。这是显式维护命令，不是启动必需步骤。
+## 技术栈
 
-## 实现与限制
+- **渲染：** three.js 0.182.0（WebGL 2），自定义 GLSL 点精灵，用浮点纹理捕捉粒子状态来实现转场，UnrealBloom 泛光。
+- **手部追踪：** MediaPipe Tasks Vision 1.3.0（WASM）加 Hand Landmarker float16 模型，在此基础上做几何手指分类和确认状态机。
+- **界面：** 原生 HTML、CSS、JavaScript，不使用框架。
+- **工具：**
+  - 构建、开发服务器和检查脚本只用 Node.js 标准库。
+  - 浏览器测试使用 Python + Playwright。
 
-界面使用 React 19 和 TypeScript，场景由 Three.js、React Three Fiber、Drei 和 postprocessing 绘制。叶片与装饰物使用实例化网格，形态切换采用插值，旋转带有惯性。Zustand 保存场景、手势和照片状态，MediaPipe Hands 提供手部关键点识别。
+运行所需的文件已提交在 `public/vendor/` 中，每个文件的 SHA-256 记录在 `public/vendor/manifest.json`，因此构建过程不需要联网。目录结构和模块说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
-- **摄像头与环境：** 手势依赖摄像头授权，光照、拍摄角度和设备性能都会影响体验。本次未验证手势准确度、WebGL 性能或移动端兼容性。
-- **网络依赖：** 页面使用 Tailwind CDN、Google Fonts 和 Drei 的 night 环境资源。即使仓库包含 MediaPipe 资源，也不能据此认为整个演示可离线运行。
-- **手势恢复：** 代码会检测 SIMD 支持，并包含非 SIMD 路径；SIMD 运行出错后的自动恢复可能无法按预期切换路径。这是源码核对发现的潜在影响，尚未在浏览器中复现。
-- **会话内容：** 照片没有持久化或导出流程，请另行保留原始图片文件。
+## 许可
 
-## 许可与资源
+本仓库目前没有项目许可证，作者尚未选定。在添加许可证之前，代码和项目自有素材未授权任何复用，可以公开访问不等于允许复用。第三方组件各自适用其许可证，见 [CREDITS.md](CREDITS.md)。
 
-仓库没有项目许可证，也未明确复用授权；公开可见不代表代码或资源已获复用许可。内置音乐和图片的来源与复用条款仍需确认。第三方库及 MediaPipe 资源适用各自的条款。
+## 历史
+
+V1 完成于 2025 年圣诞，是一个用 React 和 React Three Fiber 制作、带照片功能、使用 MediaPipe Hands 的场景。V2.0 是一次彻底重建，以美术质量和可靠的手势为目标，先后经过视觉原型、界面、手势、美术各阶段，最后完成这次工程化收尾。详见 [CHANGELOG.md](CHANGELOG.md)。
