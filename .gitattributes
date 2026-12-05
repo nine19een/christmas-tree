@@ -1,0 +1,13 @@
+# LF everywhere, so builds are byte-identical on Windows and Linux
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# binary assets
+*.mp3 binary
+*.wasm binary
+*.task binary
+*.jpg binary
+*.png binary
+*.otf binary
+*.ttf binary

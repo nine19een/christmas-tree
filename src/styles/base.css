@@ -1,0 +1,3 @@
+html,body{margin:0;height:100%;background:#010205;color:#f2dfb8;overflow:hidden;touch-action:none;-webkit-text-size-adjust:100%}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}

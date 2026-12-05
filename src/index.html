@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#010205">
+<link rel="icon" href="data:,">
+<meta name="description" content="一棵由九万颗光点组成、会回应手势的圣诞树。">
+<title>Christmas Tree · Gesture 3D</title>
+<style>
+/* Gesture 3D Christmas Tree {{version}} — assembled by scripts/build.mjs from src/ (see docs/ARCHITECTURE.md) */
+{{styles/base.css}}</style>
+<style>{{styles/fonts.css}}</style>
+<style>{{styles/ui.css}}</style>
+<script type="importmap">{{importmap}}</script>
+</head>
+<body>
+{{ui/markup.html}}
+{{scene/text-masks.html}}
+<script type="module">
+{{scene}}
+</script>
+<script>window.__POSTER="{{poster}}";</script>
+<script>
+{{ui}}</script>
+<script>
+{{ui/dev.js}}</script>
+<script type="module">
+// ---- gesture recognition (bundled from src/gesture/*.js) ----
+{{gesture}}
+</script>
+</body>
+</html>

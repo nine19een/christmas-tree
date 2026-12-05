@@ -1,38 +1,25 @@
 {
-  "name": "magic-tree",
+  "name": "gesture-3d-christmas-tree",
+  "version": "2.0.0-rc.1",
   "private": true,
-  "version": "0.0.0",
+  "description": "A browser Christmas tree of ninety thousand points of light that answers hand gestures (Three.js + MediaPipe, all on-device).",
   "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
-    "copy:mediapipe-hands": "node scripts/copy-mediapipe-hands.cjs",
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "build:local": "node scripts/build.mjs --local-music --out dist-local",
+    "preview": "node scripts/serve.mjs dist",
+    "check": "node scripts/check.mjs",
+    "test": "node tests/run.mjs unit && node scripts/check.mjs",
+    "test:browser": "node tests/run.mjs browser",
+    "test:real": "node tests/run.mjs real",
+    "test:all": "node tests/run.mjs all"
   },
-  "dependencies": {
-    "@mediapipe/hands": "^0.4.1675469240",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.4.2",
-    "@react-three/postprocessing": "^3.0.4",
-    "@types/three": "^0.182.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "^0.182.0",
-    "zustand": "^5.0.9"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.39.1",
-    "@types/node": "^24.10.1",
-    "@types/react": "^19.2.5",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.1",
-    "eslint": "^9.39.1",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
-    "globals": "^16.5.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nine19een/christmas-tree.git"
   }
 }

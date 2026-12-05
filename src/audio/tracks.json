@@ -1,0 +1,9 @@
+{
+  "comment": "Background-music catalogue. Order = order in the settings. 'public' tracks ship from public/music/ in every build. Non-public tracks are read from music-local/ (git-ignored) and only included by local builds (npm run dev, npm run build -- --local-music). See CREDITS.md.",
+  "tracks": [
+    { "id": "we-wish-you", "title": "We Wish You a Merry Christmas", "file": "we-wish-you.mp3", "public": true },
+    { "id": "silent-night", "title": "Silent Night", "file": "silent-night.mp3", "public": true },
+    { "id": "original", "title": "Last Christmas", "file": "original.mp3", "public": false,
+      "reason": "V1 background music; licence for public distribution not confirmed" }
+  ]
+}
