@@ -5,7 +5,8 @@
 //   browser  Python 3 + Playwright (Chromium): the page with TEST-ONLY stand-ins for three.js and MediaPipe
 //            (fast, deterministic) — interface, settings, music, gestures, rotation, layout, fonts
 //   real     Python 3 + Playwright + Google Chrome: real three.js (software GL) and the real MediaPipe runtime,
-//            WASM and model, worker and main-thread fallback, camera lifecycle, no third-party requests
+//            WASM and model, worker and main-thread fallback, camera lifecycle, no third-party requests, and the
+//            production artifact served by scripts/serve.mjs with the deployment headers (preview_smoke.py)
 //
 // Builds two test sites under tests/.tmp/:
 //   dist-public  exactly what `npm run build` produces (public tracks only)
@@ -81,6 +82,7 @@ if (what === 'real' || what === 'all') {
   spawnSync(PY, [join(B, 'real', 'make_hand_assets.py'), assets], { cwd: B, stdio: 'ignore' });
   const env = { XT_CHROME: chrome };
   run('real-mediapipe', PY, [join(B, 'real', 'real_mediapipe.py'), pub, join(pub, 'vendor'), assets], { cwd: RES, env });
+  run('real-preview-smoke', PY, [join(B, 'real', 'preview_smoke.py'), pub, assets], { cwd: RES, env });
   run('real-func-three', PY, [join(B, 'func.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
   // timing-sensitive suite under software rendering, small window: informational on slow machines (see docs/DEVELOPMENT.md)
   run('real-gesture-integration-small', PY, [join(B, 'gesture_integration.py'), full], { cwd: RES, env: { ...env, XT_VENDOR: join(full, 'vendor'), XT_THREE: 'real', XT_VIEW: '480x300' } });

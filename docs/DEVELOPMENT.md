@@ -48,6 +48,7 @@ The runner then executes the suites. The results go to `tests/results/` (git-ign
 | `browser/music.py`, `music_autoplay.py` | The three-track music system with fault injection, plus first-visit behaviour under the browser's real autoplay policy (headed browser) |
 | `browser/speeds.py`, `settings.py`, `ui_layout.py`, `font.py` | Idle spin and snowfall speeds, the settings layout at desktop, portrait and landscape sizes, guide layout, and embedded-font coverage of every CJK string |
 | `browser/real/real_mediapipe.py` | The real MediaPipe runtime, WASM and model in the Worker and on the main thread, the camera on and off cycle, no requests to other hosts, nothing downloaded before the camera is turned on |
+| `browser/real/preview_smoke.py` | The production artifact (`dist-public`) served by `scripts/serve.mjs` with the deployment headers, opened in Chrome without stand-ins or dev mode: headers, WASM MIME type, byte ranges, nothing of the gesture runtime before the camera, music after the first click, real gestures with music playing, camera release, no console errors, no failed or third-party requests |
 | `visual/compare.py` | Pixel comparison of two builds with real three.js and a deterministic clock: 5 states × 5 palettes, transitions, interruptions, later-time motion, turned views and portrait. Run it by hand (see below). |
 
 ```bash
