@@ -4,7 +4,7 @@
 
 一棵由九万颗光点组成、会回应手势的圣诞树，在浏览器里运行。握拳，光点聚成一棵树；张开手，散作一条螺旋银河；伸出一、二、三根手指，送出三种祝福。每一颗光点始终是它自己，只是换了位置。
 
-> **当前状态：** `feat/v2-rebuild` 分支上的 `v2.0.0-rc.1` 候选版本。`main` 分支和线上站点仍是 V1。正式发布前的待办见 [docs/RELEASE.md](docs/RELEASE.md)。
+> **当前状态：** `v2.0.0-rc.1`，已上线 [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/)。V1 保留在 Git 历史中（最后一个 V1 提交为 `dd0408c`）。正式 2.0.0 之前的待办见 [docs/RELEASE.md](docs/RELEASE.md)。
 
 ## 功能
 
@@ -41,7 +41,6 @@
 ```bash
 git clone https://github.com/nine19een/christmas-tree.git
 cd christmas-tree
-git switch feat/v2-rebuild
 npm run dev          # 打开 http://127.0.0.1:5173/ （加 ?dev=1 打开开发工具）
 ```
 

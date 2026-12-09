@@ -6,8 +6,8 @@ A Christmas tree of ninety thousand points of light that answers your hands, in 
 lights gather into a tree. Open your hand and they spread into a spiral galaxy. Hold up one, two or three fingers
 for three different greetings. Every point stays itself the whole time; it only changes place.
 
-> **Status:** `v2.0.0-rc.1` release candidate on the `feat/v2-rebuild` branch. `main` and the live site still run
-> V1. See [docs/RELEASE.md](docs/RELEASE.md) for what is left before V2.0 is published.
+> **Status:** `v2.0.0-rc.1`, live at [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/). V1 is in
+> the history (last V1 commit `dd0408c`). Open items before the final 2.0.0: [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Features
 
@@ -52,7 +52,6 @@ You need Node.js 18.17 or newer. There are no npm dependencies to install.
 ```bash
 git clone https://github.com/nine19een/christmas-tree.git
 cd christmas-tree
-git switch feat/v2-rebuild
 npm run dev          # http://127.0.0.1:5173/   (add ?dev=1 for developer tools)
 ```
 
