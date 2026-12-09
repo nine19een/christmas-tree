@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 2026-12-10
+
+- "Last Christmas" ships again as the third track. The recording is the author's own piano performance (see `CREDITS.md`); the About credit reads "作者版本 · 沿用 V1 版本配乐".
+- V2 is live on `main` and at christmas-tree.nine19een.com.
+
 ## 2.0.0-rc.1 · 2026-12-05 · release candidate (branch `feat/v2-rebuild`)
 
 V2.0 is a complete rebuild. Its art and product design were frozen at Stage 4.4. This release turns the Stage 4.4

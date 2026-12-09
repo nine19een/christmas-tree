@@ -3,7 +3,6 @@
   "tracks": [
     { "id": "we-wish-you", "title": "We Wish You a Merry Christmas", "file": "we-wish-you.mp3", "public": true },
     { "id": "silent-night", "title": "Silent Night", "file": "silent-night.mp3", "public": true },
-    { "id": "original", "title": "Last Christmas", "file": "original.mp3", "public": false,
-      "reason": "V1 background music; licence for public distribution not confirmed" }
+    { "id": "original", "title": "Last Christmas", "file": "original.mp3", "public": true }
   ]
 }

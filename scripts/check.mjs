@@ -34,8 +34,6 @@ const pubFiles = cat.filter(t => t.public).map(t => t.file), privFiles = cat.fil
 ok('public tracks present in public/music', pubFiles.every(f => existsSync(join(ROOT, 'public', 'music', f))), pubFiles.join(', '));
 const strayPublic = walk(join(ROOT, 'public')).filter(p => /\.(mp3|ogg|oga|m4a|wav|flac|aac)$/i.test(p) && !pubFiles.includes(p.split(sep).pop()));
 ok('no other audio under public/', !strayPublic.length, strayPublic.map(rel).join(', '));
-// known hashes of the unlicensed recording (V1 src/assets/bgm.mp3 and its Stage 4.0 web version)
-const BLOCKED = new Set(['d9c44c8a4a8779ccfeb589799f1052fb773475e7d263862d934aea3a85fa5688', '34d715109b19c1a521d03b7fa2794238125602e8a30a20ad97c9bb5f4e7541a5']);
 const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 const ls = git('ls-files', '-z');
 if (ls.status === 0) {
@@ -43,8 +41,6 @@ if (ls.status === 0) {
   const audio = tracked.filter(f => /\.(mp3|ogg|oga|m4a|wav|flac|aac)$/i.test(f));
   ok('Git index: only the public tracks are tracked audio', audio.every(f => pubFiles.some(p => f === `public/music/${p}`)), audio.join(', '));
   ok('Git index: nothing under music-local/', !tracked.some(f => f.startsWith('music-local/')));
-  const blocked = tracked.filter(f => existsSync(join(ROOT, f)) && statSync(join(ROOT, f)).size > 1e6 && BLOCKED.has(sha(join(ROOT, f))));
-  ok('Git index: no copy of the unlicensed recording (by hash)', !blocked.length, blocked.join(', '));
   const big = tracked.filter(f => existsSync(join(ROOT, f)) && statSync(join(ROOT, f)).size > 20e6);
   ok('Git index: no file over 20 MB', !big.length, big.join(', '));
   // ---- 4 · hygiene (tracked text files) ----
@@ -67,7 +63,9 @@ const { tracks } = build({ out, quiet: true });
 const html = readFileSync(join(out, 'index.html'), 'utf8');
 const shipped = walk(out).map(p => relative(out, p).split(sep).join('/'));
 ok('public build ships only public tracks', tracks.every(t => t.public) && !shipped.some(f => f.startsWith('music/') && privFiles.includes(f.slice(6))), shipped.filter(f => f.startsWith('music/')).join(', '));
-ok('public build: no credit line for a track it does not ship', !/Last Christmas/.test(html));
+const privTitles = cat.filter(t => !t.public).map(t => t.title);
+ok('public build: no credit line for a track it does not ship', privTitles.every(t => !html.includes(`<i>${t}</i>`)), privTitles.join(', ') || 'no local-only tracks');
+ok('public build ships every public track', cat.filter(t => t.public).every(t => shipped.includes(`music/${t.file}`)), pubFiles.join(', '));
 const hosts = [...new Set([...html.matchAll(/(?:src|href)=["'](https?:)?\/\/([^/"']+)/g)].map(m => m[2]))];
 const allowedLinks = ['github.com', 'creativecommons.org'];   // plain links the visitor may click; nothing is loaded from them
 ok('page loads nothing from third-party hosts', hosts.every(h => allowedLinks.includes(h)), hosts.join(', '));

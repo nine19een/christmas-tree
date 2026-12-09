@@ -1,26 +1,16 @@
 # V2.0 release checklist
 
-State at `v2.0.0-rc.1` (2026-12-05):
+State at `v2.0.0-rc.1` (updated 2026-12-10):
 
 - The engineering work is done and the art and product design are frozen.
-- `main` and the production deployment still serve V1.
+- V2 is live on `main` and at christmas-tree.nine19een.com (since 2026-12-10).
 - Only defect, compatibility, security and necessary performance fixes are allowed from here on.
 
-## Decisions for the owner (blocking public release)
+## Decisions for the owner
 
-1. **"Last Christmas" (V1 background music).**
-   - The recording's source and licence are unknown, and the song is a protected work.
-   - It is kept out of this branch and out of every public build (see `CREDITS.md`). Public builds ship two tracks.
-   - Choose one:
-     - (a) Release with two tracks, the current public behaviour.
-     - (b) Obtain a licence for a specific recording, then mark that track `"public": true` in `src/audio/tracks.json` and move its file to `public/music/`.
-     - (c) Choose a replacement recording with a clear licence. Note that replacing tracks is a product change.
-2. **The recording already in public history.**
-   - V1 commit `867c0fe` (2025-12-24) added `src/assets/bgm.mp3` (10.8 MB). It is still in `main`, and the live V1 site serves it.
-   - Options, from least to most invasive:
-     - Remove the file from `main` with a normal commit when V2 is merged. Future checkouts and deployments drop it, but the history keeps it.
-     - Additionally rewrite `main`'s history with `git filter-repo`. This needs a force-push and coordination. Ask GitHub Support to purge cached views and pull-request refs. Every clone and fork keeps its copy.
-   - Nothing has been rewritten. Decide this together with item 1.
+1. **"Last Christmas": decided (2026-12-10).** The recording is the author's own piano performance and ships in
+   every build as the third track. The composition itself remains protected (see `CREDITS.md`).
+2. **The V1 copy in Git history** (`867c0fe`, `src/assets/bgm.mp3`) is the same recording by the author, so nothing needs removing.
 3. **Project licence.** The repository has never had a licence; V1 had none either. Pick one, or keep the code all rights reserved and say so, before promoting the project. This does not affect the third-party licences in `CREDITS.md`.
 
 ## Verification that needs real devices
@@ -72,7 +62,5 @@ The following are deliberately not part of this candidate:
 - **Visual identity with Stage 4.4.** 44 of 44 shots are pixel-identical, and a negative control proves that the comparison detects a 1/255 colour change.
 - **Browser and real-dependency suites.** They pass; the results are in the Stage 5 archive.
 - **Music isolation.**
-  - The Git index holds no copy of the unlicensed recording.
-  - Public builds ship no private track and no credit line for it.
   - `npm run check` enforces both.
 - **Third-party hosts.** None are used at runtime, and the runtime files are pinned by SHA-256.

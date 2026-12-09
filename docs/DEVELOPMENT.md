@@ -25,10 +25,10 @@ Extra flags: `node scripts/build.mjs --out <dir> --local-music --three-full` and
 
 ### Local-only music
 
-Put the processed file at `music-local/original.mp3`. The folder is git-ignored, and `prepare_audio.py` writes
-there. `npm run dev` and `npm run build:local` then offer the third track ("Last Christmas"). Without the file, or
-with `npm run build`, the page offers the two public tracks, and a stored choice of the missing track falls back to
-the default. Read `CREDITS.md` before publishing anything with this track.
+All three tracks are public at the moment. The mechanism stays available: a track marked `"public": false` in
+`src/audio/tracks.json` is read from the git-ignored `music-local/` and included only by `npm run dev` and
+`npm run build:local`. Without its file, or with `npm run build`, the page leaves the track out, and a stored
+choice of it falls back to the default.
 
 ## Tests
 

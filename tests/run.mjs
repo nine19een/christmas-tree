@@ -50,7 +50,7 @@ function sites() {
     copyFileSync(join(ROOT, 'public', 'music', 'silent-night.mp3'), join(musicDir, 'original.mp3'));
   }
   const full = build({ out: join(TMP, 'dist-full'), localMusic: true, localMusicDir: musicDir, quiet: true });
-  console.log(`test sites: dist-public [${pub.tracks.map(t => t.id)}] · dist-full [${full.tracks.map(t => t.id)}]${musicDir.includes('standin') ? ' (stand-in local track)' : ''}`);
+  console.log(`test sites: dist-public [${pub.tracks.map(t => t.id)}] · dist-full [${full.tracks.map(t => t.id)}]${musicDir.includes('standin') && full.tracks.some(t => !t.public) ? ' (stand-in local track)' : ''}`);
 }
 
 mkdirSync(RES, { recursive: true });

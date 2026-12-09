@@ -41,18 +41,18 @@ script is `tools/assets/prepare_audio.py`. The SHA-256 sums of the original file
 
 The page credits both tracks in **About** (title, author and a licence link). This file adds the changes made.
 
-### Local-only track: "Last Christmas"
+### "Last Christmas" (`original.mp3`)
 
-The V1 background music (`src/assets/bgm.mp3` in V1, shown as "Last Christmas") is **not** part of this
-branch, its builds or its deployments. Its source and licence are unknown. "Last Christmas" (George Michael, Wham!)
-is a protected composition, and the original recording is protected too. Publishing any recording of it needs a licence.
+| Track | File | Recording | Rights |
+|---|---|---|---|
+| Last Christmas | `original.mp3` | Piano performance by the project author (nine19een); the V1 background music | The recording belongs to the author. The composition "Last Christmas" (George Michael, 1984) is protected by copyright and belongs to its rights holders |
 
-- For a full local experience, put the processed file at `music-local/original.mp3`. The folder is git-ignored.
-  - `npm run dev` and `npm run build -- --local-music` include the track.
-  - `npm run build`, which is also the Vercel build, never includes it.
-  - The track list, the stored preference and the credit line in About adapt automatically.
-- `npm run check` fails if any copy of this recording is tracked by Git. It compares the file hashes of the V1 file and the Stage 4.0 web version.
-- This recording is already in the public Git history: V1 commit `867c0fe` (2025-12-24) added `src/assets/bgm.mp3`, and it is still on `main`. The V1 site serves it too. See the [release checklist](docs/RELEASE.md) for what needs deciding before V2.0 is published.
+- The file was made from the author's own recording (V1 `src/assets/bgm.mp3`) with `tools/assets/prepare_audio.py`, using the same conversion and loudness steps as above.
+- Only the recording is the author's. Publishing a performance of a protected song can need a licence for the composition (mechanical and public-performance rights), depending on where and how it is published. The author decided to publish it on this non-commercial site (2026-12-10).
+- About credits it as "Last Christmas · 作者版本 · 沿用 V1 版本配乐".
+
+The build still supports local-only tracks: mark a track `"public": false` in `src/audio/tracks.json` and keep its file
+in the git-ignored `music-local/`. No track is local-only at the moment.
 
 ## Typefaces
 

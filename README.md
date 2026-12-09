@@ -34,7 +34,7 @@ for three different greetings. Every point stays itself the whole time; it only 
   - Four palettes (翡翠金 emerald gold, 霜银 frost silver, 香槟玫瑰 champagne rose, 午夜铜 midnight copper), plus a custom three-colour palette.
   - Quality: automatic, smooth, balanced or fine. Changes apply live, without a reload.
   - Idle spin and snowfall speed.
-  - Background music with volume control. Two public tracks ship with the site; see [CREDITS.md](CREDITS.md).
+  - Background music with volume control: three tracks; see [CREDITS.md](CREDITS.md).
 - **Responsive.** Desktop, portrait phone and landscape phone layouts, with a static poster when WebGL 2 is not available.
 
 ## Privacy

@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 if len(sys.argv) < 2: sys.exit(__doc__)
 SRC = sys.argv[1]
-PUBLIC = {'we-wish-you', 'silent-night'}            # must agree with src/audio/tracks.json
+PUBLIC = {'we-wish-you', 'silent-night', 'original'}            # must agree with src/audio/tracks.json
 out_dir = lambda tid: os.path.join(ROOT, 'public', 'music') if tid in PUBLIC else os.path.join(ROOT, 'music-local')
 TARGET_I = -18.0          # LUFS, integrated
 TAIL_KEEP = 1.2           # s of near-silence kept after the music ends
