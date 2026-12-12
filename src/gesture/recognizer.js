@@ -86,7 +86,7 @@ export class FramePump {
     this.cv = document.createElement('canvas'); this.cx = this.cv.getContext('2d');
     this.lum = document.createElement('canvas'); this.lum.width = 16; this.lum.height = 12; this.lx = this.lum.getContext('2d', { willReadFrequently: true });
     this.stats = { newFrames: 0, dupFrames: 0, skippedBusy: 0, skippedRate: 0, sent: 0, done: 0, ms: [], lat: [], luma: null, hzSteps: [] };
-    this.lastSend = -1e9; this.lastMediaTime = -1; this.handPresent = false; this.running = false; this.nCap = 0; this.slowWin = 0; this.fastWin = 0; this.gen = 0;
+    this.lastSend = -1e9; this.lastMediaTime = -1; this.rawMt = NaN; this.rawPf = undefined; this.stuck = 0; this.pageClock = false; this.stats.clock = 'camera'; this.handPresent = false; this.running = false; this.nCap = 0; this.slowWin = 0; this.fastWin = 0; this.gen = 0;
     eng.onResult = r => {
       const s = this.stats; s.done++; this.push(s.ms, r.ms); this.push(s.lat, performance.now() - r.t);
       this.handPresent = r.hands.length > 0; onResult(r);
@@ -98,7 +98,7 @@ export class FramePump {
     if (this.running) return;
     this.running = true; const gen = ++this.gen, v = this.video;
     if (typeof v.requestVideoFrameCallback === 'function') {
-      const cb = (now, meta) => { if (!this.running || gen !== this.gen) return; this.onFrame(meta.mediaTime); v.requestVideoFrameCallback(cb); };
+      const cb = (now, meta) => { if (!this.running || gen !== this.gen) return; this.onFrame(this.frameClock(now, meta)); v.requestVideoFrameCallback(cb); };
       v.requestVideoFrameCallback(cb);
     } else {
       const loop = () => { if (!this.running || gen !== this.gen) return; this.onFrame(v.currentTime); setTimeout(loop, 8); };
@@ -106,6 +106,15 @@ export class FramePump {
     }
   }
   stop() { this.running = false; this.gen++; }
+  /** Frames are told apart and paced on the camera's own clock (mediaTime). iOS Safari can report a mediaTime that never
+   *  advances for a camera stream; then the presented-frame counter tells new frames apart and the page clock paces them. */
+  frameClock(now, meta) {
+    const mt = meta.mediaTime, pf = meta.presentedFrames, newPf = pf !== undefined && pf !== this.rawPf;
+    if (!this.pageClock && mt === this.rawMt && newPf && ++this.stuck >= 3) { this.pageClock = true; this.stats.clock = 'page'; }
+    this.rawMt = mt; this.rawPf = pf; this.stats.mt = mt; this.stats.pf = pf;
+    if (!this.pageClock) return mt;
+    return newPf ? now / 1000 : this.lastMediaTime;
+  }
   onFrame(mediaTime) {
     if (mediaTime === this.lastMediaTime) { this.stats.dupFrames++; return; }     // never run the same camera frame twice
     this.lastMediaTime = mediaTime; this.stats.newFrames++;
@@ -253,7 +262,7 @@ export function createRecognizer(XG, opt = {}) {
       return { where: eng.where || null, delegate: eng.info ? eng.info.delegate : null, initMs: eng.info ? eng.info.initMs : null, fallback: eng.info ? eng.info.fallback : null,
         inits: eng.inits, hz: pump ? Math.min(pump.hz, pump.cap(INFERENCE.hz)) : null, done: s ? s.done : 0, newFrames: s ? s.newFrames : 0, dupFrames: s ? s.dupFrames : 0, sent: s ? s.sent : 0,
         skippedBusy: s ? s.skippedBusy : 0, msP50: s ? q(s.ms, .5) : null, msP95: s ? q(s.ms, .95) : null, latP50: s ? q(s.lat, .5) : null, luma: s ? s.luma : null,
-        renderFps: fps, lastRot, hzSteps: s ? s.hzSteps.slice() : [] };
+        renderFps: fps, lastRot, hzSteps: s ? s.hzSteps.slice() : [], clock: s ? s.clock : null, mediaTime: s ? s.mt : null, presentedFrames: s ? s.pf : null };
     },
   };
   return api;

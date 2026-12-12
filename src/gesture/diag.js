@@ -1,6 +1,7 @@
 // =====================================================================
 // Gesture 3D Christmas Tree V2.0 · Stage 3.1 · gesture diagnostics HUD
-// Only mounted with ?dev=1. Toggle with D. Never part of the normal interface.
+// Only mounted with ?dev=1. Toggle with D, or open it at load with ?dev=1&hud=1 (phones have no D key).
+// Never part of the normal interface.
 // =====================================================================
 import { PARAMS, mergeInto, resetParams } from './params.js';
 
@@ -36,6 +37,7 @@ export function mountDiag(api) {
   const $ = s => el.querySelector(s);
   $('#gdFing').innerHTML = ['食指', '中指', '无名', '小指'].map((n, i) => `<div class="bar"><span>${n}</span><s><i id="gdB${i}"></i></s><span id="gdV${i}"></span></div>`).join('');
   addEventListener('keydown', e => { if ((e.key === 'd' || e.key === 'D') && !e.metaKey && !e.ctrlKey && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) el.classList.toggle('on'); });
+  if (new URLSearchParams(location.search).get('hud') === '1') el.classList.add('on');
 
   let lastDone = 0, lastT = performance.now(), ihz = 0;
   setInterval(() => {
@@ -47,6 +49,8 @@ export function mountDiag(api) {
     $('#gdSys').innerHTML = `<span class="k">后端</span> ${s.where || '—'} · ${s.delegate || '—'}${s.fallback ? ' <span style="color:#f09a8a">（Worker 失败已回退）</span>' : ''} · 初始化 ${s.initMs ?? '—'} ms<br>
       <span class="k">推理</span> ${ihz.toFixed(1)} / ${s.hz ?? '—'} Hz · ${s.msP50 != null ? s.msP50.toFixed(1) : '—'} / ${s.msP95 != null ? s.msP95.toFixed(1) : '—'} ms · 延迟 ${s.latP50 != null ? s.latP50.toFixed(0) : '—'} ms<br>
       <span class="k">帧</span> 新 ${s.newFrames} · 送 ${s.sent} · 忙跳过 ${s.skippedBusy} · 重复 ${s.dupFrames} · 亮度 ${s.luma != null ? s.luma.toFixed(2) : '—'}<br>
+      <span class="k">视频</span> ${(() => { const v = document.getElementById('video'); return v ? `${v.videoWidth}×${v.videoHeight} · 状态 ${v.readyState} · ${v.paused ? '暂停' : '播放'} · rVFC ${typeof v.requestVideoFrameCallback === 'function' ? '有' : '无'}` : '—'; })()} · 时钟 ${s.clock || '—'} ${s.mediaTime != null ? (+s.mediaTime).toFixed(2) : '—'} / ${s.presentedFrames ?? '—'}<br>
+      <span class="k">浏览器</span> ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120)}<br>
       <span class="k">渲染</span> ${s.renderFps ? s.renderFps.toFixed(0) : '—'} fps · 画质 ${UI.tier || '—'}${UI.quality === 'auto' ? '（自动）' : ''} · 摄像头 ${UI.camera || '—'} · 预览 ${UI.preview ? '开' : '关'}`;
     const sm = api.pipe.sm;
     $('#gdNow').innerHTML = `<span class="k">分类</span> ${f.hand ? (ZH[f.label] || f.label) + (f.amb ? '（半弯）' : '') : '—'} · <span class="k">已确认</span> ${sm.latch ? ZH[sm.latch] : '—'} · <span class="k">场景</span> ${XS ? XS.mode : '—'}<br>

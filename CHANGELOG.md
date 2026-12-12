@@ -4,6 +4,8 @@
 
 - "Last Christmas" ships again as the third track. The recording is the author's own piano performance (see `CREDITS.md`); the About credit reads "作者版本 · 沿用 V1 版本配乐".
 - V2 is live on `main` and at christmas-tree.nine19een.com.
+- Fix: hand gestures did nothing on iPhone. Camera frames were told apart and paced only by the video's `mediaTime`; when a browser reports a camera `mediaTime` that never advances (reproduced in Chromium by freezing it; the likely iOS Safari behaviour), no frame ever reached the model. The frame pump now falls back to the presented-frame counter and the page clock after three stuck frames. Browsers whose `mediaTime` advances behave exactly as before.
+- Developer HUD: `?dev=1&hud=1` opens the gesture diagnostics at load (phones have no D key), with video state, frame clock and user agent.
 
 ## 2.0.0-rc.1 · 2026-12-05 · release candidate (branch `feat/v2-rebuild`)
 
