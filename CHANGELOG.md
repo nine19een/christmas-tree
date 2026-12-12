@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased · 2026-12-10
+## 2.0.0 · 2026-12-13
 
+First final V2.0 release, live at christmas-tree.nine19een.com and tested by hand on desktop, Android and iPhone.
+
+- MIT License for the code and the project's own assets (third-party items and the "Last Christmas" composition excluded; see README and CREDITS).
+- Site icon: a small emerald-and-gold tree with a star (`public/icons/`: SVG favicon, 32 px PNG, 180 px home-screen icon).
 - "Last Christmas" ships again as the third track. The recording is the author's own piano performance (see `CREDITS.md`); the About credit reads "作者版本 · 沿用 V1 版本配乐".
 - V2 is live on `main` and at christmas-tree.nine19een.com.
 - Fix: hand gestures did nothing on iPhone. Camera frames were told apart and paced only by the video's `mediaTime`; when a browser reports a camera `mediaTime` that never advances (reproduced in Chromium by freezing it; the likely iOS Safari behaviour), no frame ever reached the model. The frame pump now falls back to the presented-frame counter and the page clock after three stuck frames. Browsers whose `mediaTime` advances behave exactly as before.

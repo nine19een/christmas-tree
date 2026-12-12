@@ -1,6 +1,6 @@
 {
   "name": "gesture-3d-christmas-tree",
-  "version": "2.0.0-rc.1",
+  "version": "2.0.0",
   "private": true,
   "description": "A browser Christmas tree of ninety thousand points of light that answers hand gestures (Three.js + MediaPipe, all on-device).",
   "type": "module",
@@ -21,5 +21,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/nine19een/christmas-tree.git"
-  }
+  },
+  "license": "MIT"
 }

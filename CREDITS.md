@@ -74,4 +74,4 @@ Chorus and Cardo, files in `tools/assets/fonts/`) and `tools/assets/make_ui_font
 ## Images
 
 `src/assets/poster.jpg` is the static fallback picture shown without WebGL 2. It is a render of this project's own
-scene.
+scene. The site icons in `public/icons/` were drawn for this project (MIT).

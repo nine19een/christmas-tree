@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#0a2430"/><stop offset="1" stop-color="#020c13"/></radialGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe08e"/><stop offset="1" stop-color="#0d8a52"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf8e" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="13" r="11" fill="url(#glow)"/>
+  <path d="M32 15 L20 31 H26 L15 44 H23 L12 55 H52 L41 44 H49 L38 31 H44 Z" fill="url(#em)"/>
+  <path d="M22.5 41.5 Q32 46 43 37.5 M18.5 52 Q32 57 47 47" fill="none" stroke="#e8ae4c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="27" cy="35" r="2" fill="#ffcf8e"/><circle cx="38" cy="45" r="2" fill="#c4102c"/><circle cx="30" cy="50" r="1.8" fill="#f3efe6"/>
+  <path d="M32 5.5 L34.2 10.6 L39.6 11 L35.5 14.5 L36.8 19.8 L32 16.9 L27.2 19.8 L28.5 14.5 L24.4 11 L29.8 10.6 Z" fill="#ffd98a"/>
+</svg>

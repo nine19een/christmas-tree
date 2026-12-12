@@ -1,6 +1,6 @@
 # V2.0 release checklist
 
-State at `v2.0.0-rc.1` (updated 2026-12-10):
+State at `v2.0.0` (2026-12-13): **released.**
 
 - The engineering work is done and the art and product design are frozen.
 - V2 is live on `main` and at christmas-tree.nine19een.com (since 2026-12-10).
@@ -11,9 +11,12 @@ State at `v2.0.0-rc.1` (updated 2026-12-10):
 1. **"Last Christmas": decided (2026-12-10).** The recording is the author's own piano performance and ships in
    every build as the third track. The composition itself remains protected (see `CREDITS.md`).
 2. **The V1 copy in Git history** (`867c0fe`, `src/assets/bgm.mp3`) is the same recording by the author, so nothing needs removing.
-3. **Project licence.** The repository has never had a licence; V1 had none either. Pick one, or keep the code all rights reserved and say so, before promoting the project. This does not affect the third-party licences in `CREDITS.md`.
+3. **Project licence: decided (2026-12-13).** MIT for the code and the project's own assets (`LICENSE`).
 
 ## Verification that needs real devices
+
+**Done by hand (2026-12-13):** desktop, Android and iPhone all work, including gestures. iPhone gestures needed
+the frame-clock fix in 2.0.0 (see CHANGELOG). The detailed checklist below stays as the reference for future fixes.
 
 The automated suites use Chromium with software rendering and a fake camera. They prove the code paths but say
 nothing about real hands, real GPUs or Safari.

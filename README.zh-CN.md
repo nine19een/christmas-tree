@@ -4,7 +4,7 @@
 
 一棵由九万颗光点组成、会回应手势的圣诞树，在浏览器里运行。握拳，光点聚成一棵树；张开手，散作一条螺旋银河；伸出一、二、三根手指，送出三种祝福。每一颗光点始终是它自己，只是换了位置。
 
-> **当前状态：** `v2.0.0-rc.1`，已上线 [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/)。V1 保留在 Git 历史中（最后一个 V1 提交为 `dd0408c`）。正式 2.0.0 之前的待办见 [docs/RELEASE.md](docs/RELEASE.md)。
+> **当前状态：** `v2.0.0`，已上线 [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/)，已在电脑、安卓和 iPhone 上实测。V1 保留在 Git 历史中（最后一个 V1 提交为 `dd0408c`）。
 
 ## 功能
 
@@ -65,7 +65,7 @@ npm test             # 单元测试 + 仓库检查
 
 ## 许可
 
-本仓库目前没有项目许可证，作者尚未选定。在添加许可证之前，代码和项目自有素材未授权任何复用，可以公开访问不等于允许复用。第三方组件各自适用其许可证，见 [CREDITS.md](CREDITS.md)。
+代码和项目自有素材以 [MIT 许可证](LICENSE) 发布。第三方组件（three.js、MediaPipe 及其模型、字体、Kevin MacLeod 的录音）各自适用其许可证，见 [CREDITS.md](CREDITS.md)。《Last Christmas》这首曲目不在 MIT 许可范围内，曲子的版权归原权利人。
 
 ## 历史
 

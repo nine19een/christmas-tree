@@ -6,8 +6,8 @@ A Christmas tree of ninety thousand points of light that answers your hands, in 
 lights gather into a tree. Open your hand and they spread into a spiral galaxy. Hold up one, two or three fingers
 for three different greetings. Every point stays itself the whole time; it only changes place.
 
-> **Status:** `v2.0.0-rc.1`, live at [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/). V1 is in
-> the history (last V1 commit `dd0408c`). Open items before the final 2.0.0: [docs/RELEASE.md](docs/RELEASE.md).
+> **Status:** `v2.0.0`, live at [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/). Tested on
+> desktop, Android and iPhone. V1 is in the history (last V1 commit `dd0408c`).
 
 ## Features
 
@@ -76,9 +76,10 @@ builds need no network access. The project layout and module map are in [docs/AR
 
 ## Licence
 
-This repository does not include a project licence, and the owner has not yet chosen one. Until a licence is
-added, the code and the project's own assets are not licensed for reuse; public availability is not permission.
-Third-party components keep their own licences, listed in [CREDITS.md](CREDITS.md).
+The code and the project's own assets are released under the [MIT License](LICENSE). Third-party components
+(three.js, MediaPipe and its model, typefaces, the Kevin MacLeod recordings) keep their own licences, listed in
+[CREDITS.md](CREDITS.md). The "Last Christmas" track is not covered by the MIT License: the composition belongs to its
+rights holders.
 
 ## History
 

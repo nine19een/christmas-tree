@@ -8,6 +8,7 @@
 //   <out>/gesture-worker.js   hand-landmark inference worker (also the main-thread fallback)
 //   <out>/vendor/…            self-hosted three.js, MediaPipe Tasks Vision runtime + hand model (from public/vendor)
 //   <out>/music/…             the background-music tracks included in this build
+//   <out>/icons/…             favicon (SVG + 32 px PNG) and the 180 px home-screen icon
 //
 // --local-music-dir <dir>  like --local-music, reading the local tracks from <dir>
 // --local-music  also include the non-public tracks found in music-local/ (see src/audio/tracks.json, CREDITS.md).
@@ -112,6 +113,7 @@ export function build({ out = join(ROOT, 'dist'), localMusic = false, localMusic
   // self-hosted runtime: only the three.js flavour this page references; the manifest stays in the repository
   const unwanted = threeFull ? /three\.(module|core)\.min\.js$/ : /three\.(module|core)\.js$/;
   copyTree(join(ROOT, 'public', 'vendor'), join(out, 'vendor'), p => unwanted.test(p) || p.endsWith(`${sep}manifest.json`));
+  copyTree(join(ROOT, 'public', 'icons'), join(out, 'icons'), () => false);
   mkdirSync(join(out, 'music'), { recursive: true });
   for (const t of tracks) copyFileSync(t.path, join(out, 'music', t.file));
   if (!quiet) {

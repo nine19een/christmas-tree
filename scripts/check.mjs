@@ -71,6 +71,7 @@ const allowedLinks = ['github.com', 'creativecommons.org'];   // plain links the
 ok('page loads nothing from third-party hosts', hosts.every(h => allowedLinks.includes(h)), hosts.join(', '));
 ok('no fetch/import of absolute URLs in the page code', !/(?:fetch|import)\(\s*['"`]https?:/.test(html));
 ok('runtime paths are relative (deployable under any path)', !/["'(]\/vendor\//.test(html) && /"three":"\.\/vendor\//.test(html));
+ok('icons shipped and referenced', ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'].every(f => shipped.includes(`icons/${f}`) && html.includes(`icons/${f}`)));
 ok('no Stage file names left in the page', !/christmas-tree-stage|start\.bat|setup\.bat/.test(html));
 ok('developer tools are gated by ?dev=1', /const DEV=Q0\.get\('dev'\)==='1';const Q=DEV\?Q0:new URLSearchParams\(\);/.test(html) && /Qs\.get\('dev'\)!=='1'/.test(html));
 const sizes = { page: html.length, total: shipped.reduce((s, f) => s + statSync(join(out, f)).size, 0) };
