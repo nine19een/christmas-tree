@@ -5,17 +5,48 @@ Writes PNG stills and a looping 640×480 y4m 'camera' video for Chrome's --use-f
 Usage: python make_hand_assets.py <out dir>"""
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets'; os.makedirs(OUT, exist_ok=True)
-FONT = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
-f = ImageFont.truetype(FONT, 109)
+FONT = os.environ.get('XT_EMOJI_FONT', '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf')
 BG = (160, 160, 155)
 # emoji + skin tone + height: the combinations the real model detected in Stage 3.1 (others are cartoon-like and are not found)
 STILLS = {'open_a': ('\U0001F590\U0001F3FD', 200), 'open_b': ('\U0001F590\U0001F3FE', 330), 'open_c': ('\U0001F590\U0001F3FF', 200), 'raised_a': ('✋\U0001F3FC', 200),
           'one_a': ('☝\U0001F3FC', 200), 'two_a': ('✌\U0001F3FC', 200),
           'neg_fist_cartoon': ('✊\U0001F3FC', 200)}
+# Some Windows Pillow distributions cannot compose a hand + skin-tone modifier.
+# Pin the same glyphs in an in-memory cmap for Pillow builds without libraqm.
+codes = {}
+source = FONT
+if not features.check('raqm'):
+    from io import BytesIO
+    from fontTools.ttLib import TTFont
+    font = TTFont(FONT)
+    cmap = font.getBestCmap()
+    pairs = {(base, *lig.Component): lig.LigGlyph for lookup in font['GSUB'].table.LookupList.Lookup
+             for sub in lookup.SubTable for base, ligs in getattr(sub, 'ligatures', {}).items() for lig in ligs}
+
+    # Resolve the skin-tone pair to a single glyph ID. Still use Pillow and
+    # FreeType for premultiplication, bitmap origin and edge rounding.
+    names = {ch: pairs[tuple(cmap[ord(c)] for c in ch)] for ch, _ in STILLS.values()}
+    codes = {ch: 0xE000+i for i, ch in enumerate(names)}
+    cmap.update({codes[ch]: name for ch, name in names.items()})
+    source = BytesIO()
+    font.save(source)
+    source.seek(0)
+
+f = ImageFont.truetype(source, 109)
+
+
+def glyph(ch):
+    im = Image.new('RGBA', (136, 128), (0, 0, 0, 0))
+    label = chr(codes[ch]) if codes else ch
+    ImageDraw.Draw(im).text((0, 0), label, font=f, embedded_color=True)
+    return im
+
+
 def draw(ch, hs, dx=0):
-    im = Image.new('RGBA', (136, 128), (0, 0, 0, 0)); ImageDraw.Draw(im).text((0, 0), ch, font=f, embedded_color=True); im = im.crop(im.getbbox())
+    im = glyph(ch)
+    im = im.crop(im.getbbox())
     c = Image.new('RGB', (640, 480), BG); w = int(im.width * hs / im.height); e = im.resize((w, hs), Image.LANCZOS); c.paste(e, ((640 - w) // 2 + dx, (480 - hs) // 2 + 20), e); return c
 for k, (ch, hs) in STILLS.items(): draw(ch, hs).save(f'{OUT}/{k}.png')
 Image.new('RGB', (640, 480), BG).save(f'{OUT}/neg_blank.png')

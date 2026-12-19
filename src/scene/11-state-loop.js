@@ -44,10 +44,47 @@ function rotateBy(dx,dy,src){if(src==='gesture'){if(S.drag)return false;if(viewS
 function fling(vy,vp){if(S.drag||isG(S.mode))return false;vy=+vy||0;
   if(viewSettling()){if(S.rcFull)return false;S.rcFree=true;vp=0;}else S.rc=false;
   S.vy=vy;S.vp=+vp||0;S.last=S.t;S.spin=0;S.spinUp=true;S.coast=true;if(Math.abs(vy)>0.3)S.adir=Math.sign(vy);return true;}
-function fit(rx,ry,rz){const a=camera.aspect;return Math.max(ry/(tanV*0.88),rx/(tanV*a*0.9))+rz*0.6;}
+// UI reports occupied heights on portrait screens. The projection remains centred on
+// the subject's own pivot, with a separate optical shift for the long lower branches.
+let referenceFrame=false,fitY=.88,fitX=.9;
+const margins={top:0,bottom:0,left:0,right:0,toTop:0,toBottom:0,toLeft:0,toRight:0};
+function setInsets(top,bottom,snap=false,left=0,right=0){
+  margins.toTop=Math.max(0,Math.min(innerHeight*.24,top||0));
+  margins.toBottom=Math.max(0,Math.min(innerHeight*.38,bottom||0));
+  margins.toLeft=Math.max(0,Math.min(innerWidth*.19,left));
+  margins.toRight=Math.max(0,Math.min(innerWidth*.36,right));
+  if(snap||S.t===0){
+    margins.top=margins.toTop;margins.bottom=margins.toBottom;
+    margins.left=margins.toLeft;margins.right=margins.toRight;
+  }
+}
+function fit(rx,ry,rz){const a=camera.aspect;return Math.max(ry/(tanV*fitY),rx/(tanV*a*fitX))+rz*.6;}
 function frame(){const a=innerWidth/innerHeight;camera.aspect=a;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
   U.uVH.value=renderer.getDrawingBufferSize(new THREE.Vector2()).y/(2*tanV);U.uAsp.value=a;}
-let rsT=null,lastPor=null;addEventListener('resize',()=>{frame();const p=por();if(p!==lastPor){clearTimeout(rsT);rsT=setTimeout(()=>{lastPor=p;buildGreets();if(isG(S.mode))retarget(MODES.indexOf(S.mode),0.6,1.4);},150);}});
+let rsT=null,lastPor=null;
+addEventListener('resize',()=>{
+  frame();
+  clearTimeout(rsT);
+  if(por()===lastPor)return;
+  rsT=setTimeout(()=>{
+    if(lastPor===null||por()===lastPor)return;
+    // Follow the new default pitch on rotation, while keeping a hand-set tilt.
+    if(S.mode==='galaxy'&&!S.drag){
+      const oldPitch=lastPor?.95:.6;
+      if(S.rc)S.tp=DEFP().galaxy;
+      else if(Math.abs(S.pitch-oldPitch)<.015&&Math.abs(S.vp)<.02){
+        S.rc=S.rcFree=true;
+        S.rcFull=false;
+        S.rcT=S.t;
+        S.tp=DEFP().galaxy;
+      }
+    }
+    lastPor=por();
+    // Snapshot the old targets first, even when a greeting is still assembling.
+    if(isG(S.mode))retarget(MODES.indexOf(S.mode),.6,1.4);
+    buildGreets();
+  },150);
+});
 const piv=new THREE.Vector3(),tmpv=new THREE.Vector3(),camDir=new THREE.Vector3(),qInv=new THREE.Quaternion(),qTmp=new THREE.Quaternion(),eTmp=new THREE.Euler();
 function starTarget(k){if(k===0)return [STAR,1.2];if(k===1)return [GS,1.4];const g=GST[k-2];return [g.pos,g.scale];}
 function update(dt){S.t+=dt;const t=S.t;S.intro=Math.min(1,S.intro+dt/5);
@@ -75,18 +112,41 @@ function update(dt){S.t+=dt;const t=S.t;S.intro=Math.min(1,S.intro+dt/5);
       S.yaw+=S.spin*dt;}
     if(!G&&!S.rc){const [lo,hi]=range();if(S.pitch<lo)S.pitch+=(lo-S.pitch)*(1-Math.exp(-6*dt));if(S.pitch>hi)S.pitch+=(hi-S.pitch)*(1-Math.exp(-6*dt));}}
   else if(!G){const [lo,hi]=range();S.pitch=Math.max(lo-0.15,Math.min(hi+0.15,S.pitch));}
-  U.uT.value=t;U.uIntro.value=S.intro;U.uGw.value=eg;U.uTreeW.value=clamp01(wn[0]);
+  U.uT.value=t;U.uIntro.value=S.intro;U.uGw.value=eg;U.uCrest.value=wn[4];U.uTreeW.value=clamp01(wn[0]);
   // Stage 1.7: each state has its own light mood (exposure, bloom, gain, emitter halo), blended by the same view weights
   {const M=[MOOD.tree,MOOD.galaxy,MOOD.greet];const w3=[wn[0],wn[1],eg];const mix=i=>w3[0]*M[0][i]+w3[1]*M[1][i]+w3[2]*M[2][i];
    renderer.toneMappingExposure=mix(0);bloom.strength=mix(1);bloom.radius=mix(2);bloom.threshold=mix(3);U.uGain.value=Q.get('gain')?+Q.get('gain'):mix(4);U.uHalo.value=mix(5);}
   S.snowK+=((S.snow?1:0)-S.snowK)*(1-Math.exp(-2.5*dt));U.uSnow.value=S.snowK;
   U.uSnT.value=S.snB+(t-S.snT0)*S.snR;snow.visible=S.snow||S.snowK>0.001;
   const p=S.pitch,cp=Math.abs(Math.cos(p)),sp=Math.abs(Math.sin(p));
-  const gR=por()?6.9:8.0;const D=[fit(3.35,4.45*cp+3.3*sp,1.2),fit(gR,gR*sp*0.95+1.0*cp,1.6)];const PV=[TP,GS];
+  const kView=1-Math.exp(-6*dt);
+  margins.top+=(margins.toTop-margins.top)*kView;
+  margins.bottom+=(margins.toBottom-margins.bottom)*kView;
+  margins.left+=(margins.toLeft-margins.left)*kView;
+  margins.right+=(margins.toRight-margins.right)*kView;
+  fitX=referenceFrame?.9:Math.max(.43,Math.min(.9,.98*(1-(margins.left+margins.right)/innerWidth)));
+  fitY=referenceFrame?.88:Math.max(.51,Math.min(.88,.968-(margins.top+margins.bottom)/innerHeight));
+  const aspectK=clamp01((camera.aspect-.72)/.46);
+  const gR=referenceFrame?(por()?6.9:8.):6.44+1.56*aspectK*aspectK*(3.-2.*aspectK);
+  // On tall screens tilt the plane towards the long diagonal. Keep the
+  // star upright. Blend the roll through the same spring as the view.
+  const tall=referenceFrame?0:clamp01((.82-camera.aspect)/.29);
+  const bank=tall*tall*(3-2*tall);
+  const tilt=.63*bank,roll=tilt*wn[1];
+  // Half-axes of the projected disc, independent of its rotation about Y.
+  const gHalf=gR*Math.sqrt(1-(Math.sin(tilt)*cp)**2);
+  const gHeight=gR*Math.sqrt(1-(Math.cos(tilt)*cp)**2);
+  const D=[fit(3.35,(referenceFrame?4.45:4.56)*cp+3.3*sp,1.2),fit(gHalf,gHeight*.95+cp,1.6)],PV=[TP,GS];
   for(let v=0;v<3;v++){const b=GB[v];D.push(fit(b.hw,b.hh*cp+b.hd*sp,b.hd));PV.push(new THREE.Vector3(0,b.cy,0));}
   let d=0;piv.set(0,0,0);for(let k=0;k<5;k++){d+=wn[k]*D[k];piv.addScaledVector(PV[k],wn[k]);}
-  U.uPivot.value.copy(piv);subject.position.copy(piv);inner.position.copy(piv).negate();subject.rotation.set(S.pitch,S.yaw,0,'XYZ');
-  camera.position.set(piv.x+0.1*Math.sin(t*0.07)*(1-eg),piv.y+0.05*Math.sin(t*0.11)*(1-eg),piv.z+d);camera.lookAt(piv);
+  U.uPivot.value.copy(piv);subject.position.copy(piv);inner.position.copy(piv).negate();subject.rotation.set(S.pitch,S.yaw,roll,'ZXY');
+  const aim=tmpv.copy(piv);
+  if(!referenceFrame){
+    aim.x+=(margins.right-margins.left)*tanV*d/innerHeight;
+    aim.y+=(margins.top-margins.bottom)*tanV*d/innerHeight-.38*wn[0]*cp;
+  }
+  camera.position.set(aim.x+.1*Math.sin(t*.07)*(1-eg),aim.y+.05*Math.sin(t*.11)*(1-eg),aim.z+d);
+  camera.lookAt(aim);
   if(window.__camOv){const o=window.__camOv;camera.position.set(...o.pos);camera.lookAt(...o.look);}
   camera.updateMatrixWorld();subject.updateMatrixWorld(true);camera.getWorldDirection(camDir);
   // star: snapshot -> target, same path family as the particles; always turned towards the viewer with a slow sway
@@ -109,11 +169,13 @@ function update(dt){S.t+=dt;const t=S.t;S.intro=Math.min(1,S.intro+dt/5);
   const pulse=Math.pow(0.5+0.5*Math.sin(t*0.9),3)*(wn[4]*0.9+0.25)+wn[3]*0.8*echo;for(const m of STAR_MATS)m.uniforms.uPulse.value=pulse;
   const sw=star.getWorldPosition(tmpv);const vis=clamp01(ssc/0.6);
   glow.position.copy(sw).addScaledVector(camDir,0.5);glow.quaternion.copy(camera.quaternion);glow.scale.setScalar(ssc*(2.8+0.1*Math.sin(t*1.3)));
-  haloMat.uniforms.uO.value=(0.85+0.3*pulse)*vis*STAR_HALO;haloMat.uniforms.uRays.value=(0.55+0.25*pulse)*vis*STAR_HALO;haloMat.uniforms.uRot.value=t*0.03;
+  haloMat.uniforms.uO.value=(.85+.3*pulse)*vis*STAR_HALO*(1-.36*wn[4]);haloMat.uniforms.uRays.value=(.55+.25*pulse)*vis*STAR_HALO*(1-.22*wn[4]);haloMat.uniforms.uRot.value=t*0.03;
   floorM.material.uniforms.uK.value=wn[0]*S.intro;}
 function draw(){composer.render();}
 function setQuality(q){const pr=Math.max(0.5,Math.min(3,q.pr||1));renderer.setPixelRatio(pr);composer.setPixelRatio(pr);frame();
-  const dn=Math.max(0.2,Math.min(1,q.density==null?1:q.density));body.dgeo.setDrawRange(0,Math.round(NN*dn));emit('quality',{pr,density:dn});}
+  const dn=Math.max(0.2,Math.min(1,q.density==null?1:q.density));
+  U.uSparse.value=1-dn;
+  body.dgeo.setDrawRange(0,Math.round(NN*dn));emit('quality',{pr,density:dn});}
 let last=performance.now(),manual=false;
 const fpsEl=DEV&&Q.get('fps')==='1'?Object.assign(document.body.appendChild(document.createElement('div')),{className:'note',style:'top:30px'}):null;let fN=0,fT=performance.now();
 function loop(now){if(!manual){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();
@@ -132,10 +194,10 @@ loadMasks().then(()=>{buildGreets();
     palettes:Object.fromEntries(Object.entries(PAL).map(([k,p])=>[k,{...p}])),
     setMode,get mode(){return S.mode;},setPalette:setPal,setColors,get palette(){return palKey;},
     setSnow,get snow(){return S.snow;},setSpinSpeed,get spinSpeed(){return S.spinK;},setSnowSpeed,get snowSpeed(){return S.snR;},recenter(full=true){recenter(full);},rotateBy,fling,get yawVelocity(){return S.vy;},get dragging(){return S.drag;},get viewSettling(){return viewSettling();},
-    setQuality,info:{lite:LITE,particles:NN,maxPixelRatio:devicePixelRatio},get pixelRatio(){return renderer.getPixelRatio();},
+    setQuality,setInsets,info:{lite:LITE,particles:NN,maxPixelRatio:devicePixelRatio},get pixelRatio(){return renderer.getPixelRatio();},
     get greeting(){return isG(S.mode);},canvas:cv};
   emit('ready',{});
-  if(DEV)window.__cap={manual(v){manual=v;},step(nf,dt){for(let i=0;i<nf;i++)update(dt);draw();},adv(nf,dt){for(let i=0;i<nf;i++)update(dt);},draw,mode:setMode,S,U,set(o){Object.assign(S,o);},pal:setPal,frame,recenter,setSnow,
+  if(DEV)window.__cap={matchFrame(on){referenceFrame=!!on;},setFinish(v){finish.value=v==='a'?0:1;},manual(v){manual=v;},step(nf,dt){for(let i=0;i<nf;i++)update(dt);draw();},adv(nf,dt){for(let i=0;i<nf;i++)update(dt);},draw,mode:setMode,S,U,set(o){Object.assign(S,o);},pal:setPal,frame,recenter,setSnow,
     view(y,p){S.yaw=y;S.pitch=p;S.vy=0;S.vp=0;S.rc=false;S.last=S.t+1e4;if(isG(S.mode))S.front=0;},spin(vy,vp){S.vy=vy;S.vp=vp;S.rc=false;S.last=S.t;},
     drag(dy,dp){S.drag=true;S.yaw+=dy;S.pitch+=dp;S.last=S.t;},release(){S.drag=false;S.last=S.t;},
     probe(name,stride){return probe(PTS.find(p=>p.name===name),stride);},star(){return star.position.toArray();},

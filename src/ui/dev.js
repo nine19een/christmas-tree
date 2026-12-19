@@ -32,6 +32,7 @@ let present=false,shape='open',LM=shapeOf('open').map(p=>p.slice()),hold=null,ac
 
 // ---- synthetic camera: a canvas stream through the normal camera path ----
 const cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d');
+let simRAF;
 function frame(t){const W=320,T=shapeOf(shape);for(let i=0;i<21;i++){LM[i][0]+=(T[i][0]-LM[i][0])*.25;LM[i][1]+=(T[i][1]-LM[i][1])*.25;}
   const ox=.012*Math.sin(t*.9),oy=.01*Math.sin(t*1.3)+.02,P=LM.map(p=>[(p[0]+ox),(p[1]+oy)]);
   const bg=g.createLinearGradient(0,0,0,W);bg.addColorStop(0,'#3a342e');bg.addColorStop(1,'#141210');g.fillStyle=bg;g.fillRect(0,0,W,W);
@@ -43,10 +44,9 @@ function frame(t){const W=320,T=shapeOf(shape);for(let i=0;i<21;i++){LM[i][0]+=(
     for(const [a,b] of BONES){g.lineWidth=W*(a===0||b<5?.085:.062);g.beginPath();g.moveTo(...Q[a]);g.lineTo(...Q[b]);g.stroke();}}
   g.filter='none';if(active){XG.landmarks(present?P:null);}
   if(hold&&!hold.fixed&&active){hold.p=Math.min(1,(t-hold.t0)/0.8);XG.candidate(hold.g,hold.p);if(hold.p>=1){XG.confirm(hold.g);hold=null;}}
-  requestAnimationFrame(n=>frame(n/1000));}
-requestAnimationFrame(n=>frame(n/1000));
-const sim={start(){active=true;},stop(){active=false;present=false;hold=null;}};
-function synthCam(){XG.setSource(()=>Promise.resolve(cv.captureStream(30)));XG.setRecognizer(sim);return UI.camOn();}
+  if(active)simRAF=requestAnimationFrame(n=>frame(n/1000));}
+const sim={start(){if(!active){active=true;frame(performance.now()/1000);}},stop(){cancelAnimationFrame(simRAF);active=false;present=false;hold=null;}};
+function synthCam(){XG.setSource(()=>{const stream=cv.captureStream(30);frame(0);return Promise.resolve(stream);});XG.setRecognizer(sim);return UI.camOn();}
 function handToggle(on=!present){present=on;if(active)XG.hand(on);}
 function gesture(gk,{p=null}={}){const go=()=>{present=true;shape=gk;XG.hand(true);
     if(p!=null&&p<1){hold={g:gk,p,fixed:true};XG.candidate(gk,p);}else if(p===1){XG.candidate(gk,1);XG.confirm(gk);hold=null;}else hold={g:gk,p:0,t0:performance.now()/1000};};
@@ -59,7 +59,7 @@ const P=document.createElement('div');P.className='devp';P.innerHTML=`<b>DEV</b>
 <button data-a="g:fist">握拳</button><button data-a="g:open">张手</button><button data-a="g:one">1</button><button data-a="g:two">2</button><button data-a="g:three">3</button><button data-a="rot">旋转</button><i></i>
 <button data-a="denied">权限被拒</button><button data-a="none">无摄像头</button><button data-a="perf">性能降档</button><i></i>
 <button data-a="loading">加载</button><button data-a="nogl">WebGL 不可用</button><button data-a="fail">加载失败</button><button data-a="hint">首屏提示</button><button data-a="reset">清除偏好</button>`;
-document.body.appendChild(P);if(!Qs.has('shot'))P.classList.add('on');
+document.body.appendChild(P);if(!Qs.has('shot')&&!Qs.has('orn'))P.classList.add('on');
 addEventListener('keydown',e=>{if(e.key==='`')P.classList.toggle('on');});
 P.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
   if(a==='real'){const R=window.__xmasGesture;if(UI.state.camera==='on')UI.camOff();XG.setSource(null);if(R)XG.setRecognizer(R.recognizer);}

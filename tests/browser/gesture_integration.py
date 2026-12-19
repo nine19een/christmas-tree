@@ -66,6 +66,8 @@ async def main():
         async with async_playwright() as pw:
             args = ['--use-fake-device-for-media-stream=fps=30', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required']
             CH = os.environ.get('XT_CHROME'); GL = ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] if CH else []   # XT_CHROME: real Chrome + SwiftShader GL
+            # Allow a second run on the host GPU. Keep the same wall-clock assertions.
+            if CH and os.environ.get('XT_NATIVE_GL') == '1': GL = ['--enable-gpu']
             b = await pw.chromium.launch(executable_path=CH, args=args + GL)
             async def fresh(perm=True):
                 VW, VH = map(int, os.environ.get('XT_VIEW', '1280x800').split('x'))

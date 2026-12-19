@@ -41,7 +41,7 @@
 
   <!-- tools -->
   <div class="tools chrome" id="tools">
-    <button class="tool t-prev" id="bPrev" aria-label="隐藏摄像头画面" aria-pressed="true" data-tip="摄像头画面 · V">
+    <button class="tool t-prev" id="bPrev" tabindex="-1" aria-label="隐藏摄像头画面" aria-pressed="true" data-tip="摄像头画面 · V">
       <svg viewBox="0 0 24 24"><path d="M2.6 12s3.4-5.8 9.4-5.8 9.4 5.8 9.4 5.8-3.4 5.8-9.4 5.8S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.6"/><path class="slash" d="M4.5 4.5l15 15" style="opacity:0"/></svg>
     </button>
     <button class="tool t-cam" id="bCam" aria-label="开启手势" aria-pressed="false" data-tip="手势 · C">
@@ -68,9 +68,9 @@
   <div class="whisper" id="whisper" aria-live="polite"></div>
 
   <!-- the star menu -->
-  <aside class="sheet" id="sheet" role="dialog" aria-label="设置" aria-modal="false">
+  <aside class="sheet" id="sheet" inert role="dialog" aria-label="设置" aria-modal="false">
     <div class="in">
-      <span class="grab"></span>
+      <button class="grab" id="expandColours" aria-label="只看配色" aria-expanded="true"><span>设置</span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 3l7 6 7-6"/></svg></button>
       <button class="x" id="sheetX" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       <div class="title">Christmas Tree</div>
       <div class="sub">设置与信息</div>
@@ -115,7 +115,7 @@
   </aside>
 
   <!-- gesture & controls guide -->
-  <section class="ov guide" id="guide" role="dialog" aria-modal="true" aria-label="手势与操作">
+  <section class="ov guide" id="guide" inert role="dialog" aria-modal="true" aria-label="手势与操作">
     <button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <div class="in">
       <h2>Five gestures</h2><span class="kick">五种手势 · 五种形态</span>
@@ -131,7 +131,7 @@
   </section>
 
   <!-- about -->
-  <section class="ov about" id="about" role="dialog" aria-modal="true" aria-label="关于">
+  <section class="ov about" id="about" inert role="dialog" aria-modal="true" aria-label="关于">
     <button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <div class="in">
       <svg class="star" viewBox="0 0 24 24"><use href="#i-star" fill="currentColor"/></svg>
@@ -148,7 +148,7 @@
   </section>
 
   <!-- immersive: the only way back, shown on movement -->
-  <button class="immx" id="immx" aria-label="退出沉浸"><svg viewBox="0 0 24 24"><path d="M8.5 3.5v5h-5M15.5 3.5v5h5M8.5 20.5v-5h-5M15.5 20.5v-5h5"/></svg>Esc · 退出沉浸</button>
+  <button class="immx" id="immx" inert aria-label="退出沉浸"><svg viewBox="0 0 24 24"><path d="M8.5 3.5v5h-5M15.5 3.5v5h5M8.5 20.5v-5h-5M15.5 20.5v-5h5"/></svg>Esc · 退出沉浸</button>
 
 
 </div>

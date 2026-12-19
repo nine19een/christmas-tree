@@ -25,7 +25,8 @@ const LITE=Q.get('lite')==='1'||innerWidth*innerHeight<600000;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:DEV,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,+(Q.get('pr')||2)));renderer.setSize(innerWidth,innerHeight);
 const TM={aces:THREE.ACESFilmicToneMapping,neutral:THREE.NeutralToneMapping,agx:THREE.AgXToneMapping};
-renderer.toneMapping=TM[Q.get('tm')||'neutral'];// Stage 1.7: ACES was tested and rejected (it desaturates the emerald); white-hot cores come from the light-source sprites insteadrenderer.toneMappingExposure=+(Q.get('exp')||1.0);
+// Neutral keeps the emerald saturated. Exposure follows the blended light mood in update().
+renderer.toneMapping=TM[Q.get('tm')||'neutral'];
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.1,600);scene.add(camera);

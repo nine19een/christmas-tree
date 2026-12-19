@@ -1,4 +1,4 @@
-"""Stage 2.1 functional regression, re-run for Stage 3.1–4.0 (48 checks; 4.0: the music check follows the new default-on music).
+"""Stage 2.1 functional regression, re-run for Stage 3.1–4.0 (4.0: the music check follows the new default-on music).
 Runs against tests/serve_test.py: real page, scene.js logic, ui.js, dev.js, gesture bundle; three.js is the
 TEST-ONLY null-render stand-in (no pixels), so visual checks live elsewhere. One Stage 2.1 check needs real
 rendering cost (auto quality stepping down on a slow GPU); it is reproduced by burning frame time in rAF.
@@ -9,9 +9,21 @@ DIST=sys.argv[1] if len(sys.argv)>1 else '../../dist';PORT=8792;URL=f'http://127
 R=[]
 def ok(name,cond,info=''):R.append((name,bool(cond),str(info)));print(('PASS' if cond else 'FAIL'),name,info)
 async def main():
-    srv=subprocess.Popen([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'serve_test.py'),DIST,str(PORT)],stdout=subprocess.PIPE);srv.stdout.readline()
+    srv=subprocess.Popen([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'serve_test.py'),DIST,str(PORT)],stdout=subprocess.PIPE)
+    try:
+        srv.stdout.readline()
+        await exercise()
+    finally:
+        srv.terminate()
+        srv.wait(timeout=10)
+
+
+async def exercise():
     async with async_playwright() as p:
-        ch=os.environ.get('XT_CHROME');b=await p.chromium.launch(executable_path=ch,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']) if ch else await p.chromium.launch()   # XT_CHROME: real Chrome + SwiftShader GL
+        ch = os.environ.get('XT_CHROME')
+        gl = ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+        if os.environ.get('XT_NATIVE_GL') == '1': gl = ['--enable-gpu']
+        b = await p.chromium.launch(executable_path=ch, args=gl) if ch else await p.chromium.launch()
         ctx=await b.new_context(viewport={'width':1280,'height':800});pg=await ctx.new_page();errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and '404' not in m.text else None)
         E=pg.evaluate
@@ -32,13 +44,21 @@ async def main():
         await pg.keyboard.press('r');await pg.wait_for_timeout(300);ok('R recenters & hides chip',not await E("document.getElementById('ui').classList.contains('off-axis')"))
         s0=await E('XmasScene.snow');await pg.keyboard.press('s');await pg.wait_for_timeout(400)
         ok('S toggles snow',await E('XmasScene.snow')!=s0)
-        await pg.keyboard.press('c');await pg.wait_for_timeout(2500)
-        ok('C without camera → none state, message',await E("document.getElementById('ui').dataset.cam") in('none','off'),await E("document.getElementById('status').innerText"))
+        # A headless machine with no camera can report either NotFound or NotAllowed.
+        # Inject each failure via the public source seam instead of ever opening a real device.
+        for err, kind, label in [('NotFoundError','none','没有可用的摄像头'),('NotAllowedError','denied','未获得摄像头权限')]:
+            await pg.evaluate("e=>XmasGesture.setSource(()=>Promise.reject(new DOMException('test',e)))", err)
+            await pg.keyboard.press('c')
+            await pg.wait_for_function("k=>XmasUI.state.camera===k", arg=kind, timeout=12000)
+            message=await E("document.getElementById('status').innerText")
+            ok(f'C with {err} → {kind} state, message',await E("document.getElementById('ui').dataset.cam")==kind and label in message,message)
+        await E("XmasGesture.setSource(null)")
         await pg.keyboard.press('v');ok('V ignored when camera off',await E("XmasUI.state.preview")==True)
         # Stage 4.0: music is on by default; M acts on what is heard (playing/loading → pause, otherwise play). Details: music_40.py
         m0=await E("XmasUI.music.state");await pg.keyboard.press('m');await pg.wait_for_timeout(900);m1=await E("XmasUI.music.state")
         ok('M toggles the music',(m0 in('play','load') and m1=='off') or (m0 in('off','wait','err') and m1 in('load','play')),f'{m0} → {m1}')
         await pg.keyboard.press('i');await pg.wait_for_timeout(1300);ok('I enters immersive',await E("XmasUI.state.immersive"))
+        await pg.wait_for_function("getComputedStyle(document.getElementById('rail')).opacity==='0'",timeout=12000)
         ok('immersive hides chrome',await E("getComputedStyle(document.getElementById('rail')).opacity")=='0')
         await pg.keyboard.press('2');await pg.wait_for_timeout(300);ok('shortcuts work in immersive',await E('XmasScene.mode')=='g2')
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);ok('Esc exits immersive',not await E("XmasUI.state.immersive"))
@@ -51,6 +71,10 @@ async def main():
         ok('custom applied + three colours shown',await E('XmasScene.palette')=='custom' and await E("document.getElementById('mix').classList.contains('on')"))
         await E("const i=document.getElementById('cLight');i.value='#ff8899';i.dispatchEvent(new Event('input'))");await pg.wait_for_timeout(300)
         ok('custom light colour drives scene+ink',await E("getComputedStyle(document.getElementById('ui')).getPropertyValue('--amber').trim()")=='255,136,153')
+        # A compact desktop, like a phone, frees the picture after a choice.
+        if await pg.locator('#expandColours[aria-expanded=false]').is_visible():
+            await pg.click('#expandColours')
+            await pg.wait_for_selector('#qSeg [data-q=smooth]', state='visible')
         nav0=await E("(window.__mark=Math.random())")
         await pg.click('#qSeg [data-q=smooth]');await pg.wait_for_timeout(600)
         ok('quality smooth live (no reload)',await E('window.__mark')==nav0 and await E('XmasScene.pixelRatio')==1,f"pr={await E('XmasScene.pixelRatio')}")
@@ -85,7 +109,9 @@ async def main():
         ok('candidate → status pending + rail progress',await E("document.getElementById('status').classList.contains('pending')") and float(await E("getComputedStyle(document.querySelector('.form[data-m=g3] .ring circle')).opacity"))>0.5)
         await E("XmasGesture.confirm('three')");await pg.wait_for_timeout(400);ok('confirm → scene g3',await E('XmasScene.mode')=='g3')
         await E("XmasGesture.confirm('three')");await pg.wait_for_timeout(200);ok('repeat confirm keeps g3',await E('XmasScene.mode')=='g3')
-        await pg.wait_for_timeout(2600)  # Stage 3.1: gesture rotation waits for the greeting's view transition to settle
+        # rAF steps are capped. Under software GL 2.6 wall seconds can be much less than
+        # 2.6 scene seconds. Exercise the actual view-settling gate before applying rotation.
+        await pg.wait_for_function("!XmasScene.viewSettling",timeout=45000)
         y0=await E('__cap.S.yaw');await E("for(let i=0;i<5;i++)XmasGesture.rotate(0.02,0)");y1=await E('__cap.S.yaw');ok('rotate → scene rotateBy (greeting-limited)',y1!=y0,f'{y0:.3f}→{y1:.3f}')
         await pg.keyboard.press('v');await pg.wait_for_timeout(400)
         ok('preview off keeps camera running',await E("XmasUI.state.preview")==False and await E("window.__st.getTracks()[0].readyState")=='live' and await E("XmasUI.state.camera")=='on')
@@ -95,7 +121,6 @@ async def main():
         await E("XmasUI._dev.veilState('nogl')");await pg.wait_for_timeout(300);ok('WebGL fallback renders poster',await E("document.getElementById('veil').classList.contains('nogl')&&getComputedStyle(document.getElementById('poster')).backgroundImage.startsWith('url(\"data:image/jpeg')"))
         ok('no page errors (dev)',not errs,errs[:5])
         await b.close()
-    srv.terminate()
     json.dump(R,open('func_results.json','w'),ensure_ascii=False,indent=1)
     print('passed',sum(1 for r in R if r[1]),'/',len(R))
 asyncio.run(main())

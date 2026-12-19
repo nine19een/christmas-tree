@@ -11,13 +11,24 @@ let cam='off',stream=null,preview=prefs.preview,hand=false,LM=null,cand=null,stT
 const GX={recognizer:null,source:null};
 function setProg(el,p,c){el.style.strokeDasharray=c;el.style.strokeDashoffset=c*(1-p);el.style.opacity=p>0.001?1:0;}
 function setCam(s){cam=s;root.dataset.cam=s;bCam.setAttribute('aria-pressed',s==='on'||s==='starting');bCam.setAttribute('aria-label',s==='on'?'关闭手势':'开启手势');
-  bCam.classList.toggle('warn',s==='denied'||s==='none');}
+  bCam.classList.toggle('warn',s==='denied'||s==='none');
+  bPrev.tabIndex=s==='on'?0:-1;
+  syncChrome();
+  frameInsets();
+}
 function status(b,s,{pending=false,ms=0,dim=false}={}){stB.textContent=b;stS.innerHTML=s;stEl.classList.toggle('pending',pending);stEl.classList.toggle('dimmed',dim);stEl.classList.add('on');
-  clearTimeout(stT);const hideAfter=ms||(cam==='on'&&!preview?2800:0);if(hideAfter)stT=setTimeout(()=>stEl.classList.remove('on'),hideAfter);
+  frameInsets();
+  clearTimeout(stT);const hideAfter=ms||(cam==='on'&&!preview?2800:0);if(hideAfter)stT=setTimeout(()=>{stEl.classList.remove('on');frameInsets();},hideAfter);
   else if(cam==='on')stT=setTimeout(()=>stEl.classList.add('dimmed'),5000);}
 const waitStatus=()=>status('举起一只手','手势已开启 · 画面只在本地处理');
 function setPreview(on){preview=on;prefs.preview=on;save();root.classList.toggle('nopreview',!on);bPrev.setAttribute('aria-pressed',on);bPrev.setAttribute('aria-label',on?'隐藏摄像头画面':'显示摄像头画面');
-  bPrev.querySelector('.slash').style.opacity=on?0:1;if(cam==='on'){if(on)stEl.classList.add('on');else status(stB.textContent,stS.innerHTML,{ms:2400});}}
+  bPrev.querySelector('.slash').style.opacity=on?0:1;
+  if(cam==='on'){
+    // Replacing the expiry timer also handles a fast hide → show while tracking.
+    status(stB.textContent,stS.innerHTML,{pending:stEl.classList.contains('pending'),ms:on?0:2400});
+  }
+  syncChrome();
+  frameInsets();}
 async function camOn(){if(cam==='on'||cam==='starting')return;tierAtCam=tier;camDowngraded=false;setCam('starting');setPreview(preview);status('正在唤醒摄像头','请在浏览器中允许访问');
   try{
     if(GX.source)stream=await GX.source();
@@ -46,7 +57,7 @@ function camFail(kind){if(GX.recognizer){try{GX.recognizer.stop();}catch(e){}}gR
   setTimeout(()=>{if(cam===kind){setCam('off');bCam.classList.add('warn');}},8000);}
 bCam.onclick=()=>{hideHint();cam==='on'||cam==='starting'?camOff():camOn();};
 bPrev.onclick=()=>setPreview(!preview);
-function teach(on){rail.classList.toggle('teach',on);}
+function teach(on){rail.classList.toggle('teach',on);frameInsets();}
 // recognizer → UI
 function onHand(present){if(cam!=='on')return;const was=hand;hand=!!present;root.classList.toggle('hand',hand);
   if(!hand){cand=null;LM=null;if(was){status('手已离开画面','形态保持不变',{dim:true});setTimeout(()=>{if(cam==='on'&&!hand)waitStatus();},3500);}}

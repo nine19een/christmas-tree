@@ -3,7 +3,7 @@
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{cTop:PU.cTop,cBot:PU.cBot,cHaze:PU.cHaze,uT:U.uT,uIntro:U.uIntro},
  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`uniform vec3 cTop,cBot,cHaze;uniform float uT,uIntro;varying vec3 vD;float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
- void main(){float h=vD.y;vec3 c=mix(cBot,cTop,smoothstep(-0.2,0.75,h))+cHaze*exp(-pow((h+0.03)/0.14,2.0))*0.4;
+ void main(){float h=vD.y;float dh=(h+.03)/.14;vec3 c=mix(cBot,cTop,smoothstep(-.2,.75,h))+cHaze*exp(-dh*dh)*.4;
   vec3 g=vD*160.0;vec3 cell=floor(g);float s=hs(cell);float d=length(fract(g)-0.5);float st=step(0.9965,s)*smoothstep(0.32,0.0,d)*smoothstep(-0.05,0.3,h);
   c+=vec3(0.75,0.82,0.95)*st*(0.25+0.25*sin(uT*(0.5+s*2.0)+s*90.0))*uIntro;
   c+=(hs(vec3(gl_FragCoord.xy,uT))-0.5)/255.0*1.5;gl_FragColor=vec4(c,1.0);}`}));scene.add(sky);

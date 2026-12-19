@@ -37,7 +37,26 @@ $('#gest').innerHTML=MODES.map(m=>{const f=FORMS[m];return `<div>${glyph(m)}<spa
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.gest>div>span{display:flex;flex-direction:column;align-items:center}'}));
 
 // ---------------- layout ----------------
-function layout(){const w=innerWidth,h=innerHeight;let L='desk';if(w/h<0.85&&w<1100)L='por';else if(h<560&&(coarse||w<1000))L='land';root.dataset.l=L;placeBead();}
+function layout(){const w=innerWidth,h=innerHeight;let L='desk';if(w/h<0.85&&w<1100)L='por';else if(h<560&&(coarse||w<1000))L='land';const changed=root.dataset.l!==L;root.dataset.l=L;placeBead();
+  if(previewing()){
+    if(changed)panelMove?.cancel();
+    if(!compactMenu())previewColours(false,false);
+  }
+  syncChrome();
+  frameInsets();}
+function frameInsets(snap=false){
+  if(!scene||root.hidden)return;
+  const portrait=root.dataset.l==='por'&&!imm;
+  let head=portrait?$('.tools').getBoundingClientRect().bottom+6:0;
+  let foot=portrait?innerHeight-rail.getBoundingClientRect().top+34:0;
+  if(portrait){
+    if((preview&&(cam==='on'||cam==='starting'))||stEl.classList.contains('on'))head+=55;
+    if(previewing())foot=Math.max(foot,panelBody.offsetHeight+6);
+    else if(rail.classList.contains('teach'))foot+=$('#railTip').offsetHeight?62:22;
+  }
+  const side=!portrait&&!imm&&previewing();
+  scene.setInsets(head,foot,snap,side?rail.getBoundingClientRect().right:0,side?panelBody.offsetWidth:0);
+}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 
 // ---------------- scene bridge ----------------
@@ -52,7 +71,7 @@ function syncMode(m){curMode=m;for(const b of rail.querySelectorAll('.form'))b.s
 // ---------------- whisper & first hint ----------------
 let wT=null,hinted=false;const wh=$('#whisper');
 function whisper(html,ms=4200){wh.innerHTML=html;wh.classList.add('on');clearTimeout(wT);if(ms)wT=setTimeout(()=>wh.classList.remove('on'),ms);}
-function hint(){whisper(root.dataset.l==='desk'?'拖动旋转 · 左侧光点切换形态 · 按 <kbd>C</kbd> 开启手势':'单指拖动旋转 · 点选光点切换形态',8000);hinted=true;}
+function hint(){whisper(root.dataset.l==='desk'?'拖动旋转 · 左侧光点切换形态 · 按 <kbd>C</kbd> 开启手势':'拖动旋转 · 点光点切换形态 · 点手掌开启手势',8000);hinted=true;}
 function hideHint(){if(hinted){wh.classList.remove('on');hinted=false;}}
 
 // ---------------- idle softening, keyboard-vs-pointer focus ----------------
@@ -61,4 +80,5 @@ addEventListener('keydown',()=>kbdNav=true,true);addEventListener('pointerdown',
 function poke(){root.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>root.classList.add('idle'),6000);}
 addEventListener('pointermove',()=>{poke();if(imm&&!coarse)wake(2400);},{passive:true});
 addEventListener('pointerdown',poke,{passive:true});
+addEventListener('keydown',poke);
 

@@ -4,9 +4,9 @@
 // ruby/jgold/ice: the three jewel bodies; top/bot/haze: the night sky
 const PAL={
  emerald:{name:'经典翡翠金',em1:'#023a24',em2:'#1cc070',gold:'#e8ae4c',frost:'#f3efe6',warm:'#ffcf8e',ruby:'#c4102c',jgold:'#cf9636',ice:'#e9dfcc',top:'#020c13',bot:'#010205',haze:'#061a21',dot:'#1d6b47'},
- frost:{name:'霜银',em1:'#163f5c',em2:'#8fd0f5',gold:'#dfe7f5',frost:'#ffffff',warm:'#e2ecfb',ruby:'#4f7fe8',jgold:'#cfd8e6',ice:'#f4f8ff',top:'#06111f',bot:'#010307',haze:'#0b192a',dot:'#9cc0d8'},
- rose:{name:'香槟玫瑰',em1:'#5e2840',em2:'#f08fb4',gold:'#f2c79a',frost:'#fff2f5',warm:'#ffd9b8',ruby:'#a8183c',jgold:'#e6b98a',ice:'#ffe8ef',top:'#1b0d1a',bot:'#040204',haze:'#2a1424',dot:'#b77a82'},
- midnight:{name:'午夜铜',em1:'#073f50',em2:'#36c6d8',gold:'#f09848',frost:'#e6f6ff',warm:'#ffbf80',ruby:'#ff6224',jgold:'#e8a050',ice:'#bdeefa',top:'#030d17',bot:'#000205',haze:'#061e2c',dot:'#c7773e'}};
+ frost:{name:'霜银',em1:'#122e52',em2:'#79bfef',gold:'#cadbec',frost:'#ffffff',warm:'#c9e2ff',ruby:'#275ccb',jgold:'#adc5e2',ice:'#f4f8ff',top:'#050f1e',bot:'#010307',haze:'#0b172b',dot:'#9cc0d8'},
+ rose:{name:'香槟玫瑰',em1:'#481831',em2:'#e788aa',gold:'#ebbb94',frost:'#ffe9f3',warm:'#ffd4a4',ruby:'#c70d36',jgold:'#d49061',ice:'#ffe8ef',top:'#150b17',bot:'#040204',haze:'#221222',dot:'#b77a82'},
+ midnight:{name:'午夜铜',em1:'#093248',em2:'#2eacc9',gold:'#e88e43',frost:'#e6f6ff',warm:'#ffb575',ruby:'#de4a16',jgold:'#e39347',ice:'#bdeefa',top:'#030d17',bot:'#000205',haze:'#051928',dot:'#c7773e'}};
 const KEYS=['em1','em2','gold','frost','warm','ruby','jgold','ice','top','bot','haze'];
 const cap1=k=>'c'+k[0].toUpperCase()+k.slice(1);
 const PU={};for(const k of KEYS)PU[cap1(k)]={value:new THREE.Color()};

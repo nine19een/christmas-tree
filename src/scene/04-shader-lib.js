@@ -1,9 +1,9 @@
 //@ shared uniforms, GLSL helpers, transition and capture machinery
 // ================= shared shader code =================
 const U={uT:{value:0},uT0:{value:-100},uTo:{value:0},uSpread:{value:1.5},uDur:{value:1.9},uIntro:{value:0},uGain:{value:+(Q.get('gain')||2.8)},
- uGC:{value:new THREE.Vector4(0.3,0.15,-2.65,3.25)},uPivot:{value:new THREE.Vector3()},uVH:{value:500},uAsp:{value:1},uGw:{value:0},uTw:{value:1},uSnow:{value:1},uSnT:{value:0},uTreeW:{value:1},uHalo:{value:1},uG1t:{value:new THREE.Vector2(1,1)},uG2L:{value:new THREE.Vector4(-3.7,4.3,0,0)},uShade:{value:+(Q.get('shade')??1)},uTier:{value:+(Q.get('tier')||0)},...PU};
+ uGC:{value:new THREE.Vector4(0.3,0.15,-2.65,3.25)},uPivot:{value:new THREE.Vector3()},uVH:{value:500},uAsp:{value:1},uGw:{value:0},uCrest:{value:0},uTw:{value:1},uSnow:{value:1},uSnT:{value:0},uTreeW:{value:1},uHalo:{value:1},uG1t:{value:new THREE.Vector2(1,1)},uG2L:{value:new THREE.Vector4(-3.7,4.3,0,0)},uShade:{value:+(Q.get('shade')??1)},uTier:{value:+(Q.get('tier')??.56)},...PU};
 const COMMON=`
-uniform float uHalo;uniform vec2 uG1t;uniform vec4 uG2L;uniform float uT,uT0,uTo,uSpread,uDur,uIntro,uGain,uVH,uAsp,uGw,uTw,uTreeW,uShade,uTier;uniform vec4 uGC;uniform vec3 uPivot;
+uniform float uHalo;uniform vec2 uG1t;uniform vec4 uG2L;uniform float uT,uT0,uTo,uSpread,uDur,uIntro,uGain,uVH,uAsp,uGw,uCrest,uTw,uTreeW,uShade,uTier;uniform vec4 uGC;uniform vec3 uPivot;
 uniform vec3 cEm1,cEm2,cGold,cFrost,cWarm,cRuby,cJgold,cIce;
 uniform sampler2D uFromP,uFromV;uniform float uTexW,uTexH,uMode;
 #define PI 3.14159265
@@ -21,29 +21,42 @@ float hSel(float k){return k<2.5?aH.x:(k<3.5?aH.y:aH.z);}
 // Stage 4.4 · crest: three overlapping radial waves, each born dim at the centre and fading out before the arm tips,
 // a third of a period apart, so energy leaves the centre continuously (no pause, no restart, no jump)
 float radialWaves(float rr,float t,float R){float s=0.0;for(int i=0;i<3;i++){float ph=fract(t*0.15+float(i)/3.0);
-  s+=pow(sin(3.14159*ph),1.5)*exp(-pow(rr-ph*R*0.8,2.0)*5.0);}return s;}
+  float dr=rr-ph*R*.8;s+=pow(sin(3.14159*ph),1.5)*exp(-dr*dr*5.);}return s;}
 // Stage 4.4 · winter night: two comets of light travel the underline towards the star, half a period apart; each
 // rises before the line starts and fades after it passes the star, so none ever appears or vanishes on the line
 float g2Comets(float x,float t){float s=0.0;for(int i=0;i<2;i++){float ph=fract(t*0.085+float(i)*0.5);
   float hx=mix(uG2L.x-0.4,uG2L.y+0.45,ph);float d=x-hx;float tr=d<0.0?exp(d*1.1):exp(-d*d*25.0);
   s+=tr*smoothstep(0.0,0.1,ph)*smoothstep(1.0,0.88,ph);}return s;}
-float sweepX(vec3 p,float t,float sp){float x=mod(t*sp,26.0)-13.0;return exp(-pow(p.x-x+0.35*p.y,2.0)*0.6);}
-// spiral galaxy: two major and two minor log-spiral arms; particles stream outward along their arm while the pattern turns
+float sweepX(vec3 p,float t,float sp){float x=mod(t*sp,26.0)-13.0;float d=p.x-x+.35*p.y;return exp(-d*d*.6);}
+float garlandWave(float h,float t){
+  float d=h-(fract(t/9.)*1.5-.25);
+  return exp(-d*d*45.)*uTw;
+}
+// Two long arms and two shorter ones. The core stays porous. A thin golden
+// dust lane follows the inside of each arm, distinct from its broad green wake.
+float portrait(){return 1.-smoothstep(.72,1.18,uAsp);}
+float galaxyWeight(){return max(0.,1.-uTreeW-uGw);}
 float gHold=0.0;// 1 while this particle is still flying into the galaxy: its arm recycle waits until it lands
 float armTh(float arm){return arm*1.5708+(mod(arm,2.0)>0.5?0.45:0.0);}
 vec3 galaxyPos(vec4 G,float t,float seed,out float br,out float fade){
   float kind=floor(G.x/8.0+0.01),arm=G.x-kind*8.0;fade=1.0;float pat=t*0.035;vec3 p;
   if(kind<1.5){bool minor=mod(arm,2.0)>0.5;float rmin=kind<0.5?1.15:0.8,rmax=minor?6.4:8.6;
     float v=minor?0.02:0.016;float s=gHold>0.5?min(G.y+t*v-floor(G.y+v*uT0),0.99999):fract(G.y+t*v);float r=rmin*exp(s*log(rmax/rmin));
-    float w=0.16+0.1*r;float off=kind<0.5?G.z*w:(-0.62*w+G.z*0.1*w);float rr=r+off;
+    float upright=portrait();
+    float w=(.16+.10*r)*(1.-.24*upright);
+    float off=kind<.5?G.z*w:(-.67*w+G.z*.115*w);
+    float rr=r+off;
     float th=armTh(arm)+log(r/0.8)*2.45+pat+G.z*0.03;
     float y=G.w*(0.06+0.022*r)*(kind<0.5?1.0:0.5)+0.28*sin(th+0.6)*smoothstep(4.5,8.5,rr);
-    p=vec3(cos(th)*rr,y,sin(th)*rr);fade=smoothstep(0.0,0.2,s)*smoothstep(1.0,0.85,s);
-    br=kind<0.5?(0.55+0.7*exp(-G.z*G.z*1.6)):0.9;br*=(1.0-0.25*smoothstep(4.0,8.6,r))*(minor?0.8:1.0);}
+    p=vec3(cos(th)*rr,y,sin(th)*rr);float clearCore=mix(smoothstep(0.,.2,s),smoothstep(.035,.235,s),upright);
+    fade=clearCore*(1.-smoothstep(.85-.043*upright,1.,s));
+    float reach=smoothstep(2.,6.6,r);
+    br=kind<.5?.55+.72*exp(-G.z*G.z*1.6):.96;
+    br*=mix(1.-.17*smoothstep(4.,8.6,r),1.+1.47*reach,upright)*(minor?.76:1.);}
   else if(kind<2.5){float r=G.y;float th=G.z*6.2832+t*0.5*pow(r+0.6,-1.5)+pat;float y=G.w*(0.1+0.02*r)+0.28*sin(th+0.6)*smoothstep(4.5,8.5,r);
     p=vec3(cos(th)*r,y,sin(th)*r);br=0.45*exp(-r*0.12);}
   else if(kind<3.5){float r=G.y;float ct=G.w;float st=sqrt(max(0.0,1.0-ct*ct));float ph=G.z*6.2832+t*0.28*pow(r+0.4,-0.8);
-    p=vec3(cos(ph)*st*r,ct*r*0.5,sin(ph)*st*r);br=0.42*smoothstep(0.35,1.2,r)+0.12;}
+    p=vec3(cos(ph)*st*r,ct*r*0.5,sin(ph)*st*r);br=(.42*smoothstep(.35,1.2,r)+.12)*(1.-.4*portrait());}
   else{float r=G.y;float ct=G.w;float st=sqrt(max(0.0,1.0-ct*ct));float ph=G.z*6.2832+t*0.012;
     p=vec3(cos(ph)*st*r,ct*r*0.4+0.15*sin(t*0.2+seed*30.0),sin(ph)*st*r);br=0.3;}
   return p+GS;}

@@ -2,7 +2,7 @@
 Playwright normally adds --autoplay-policy=no-user-gesture-required and runs evaluate() as a user gesture, which both
 hide autoplay blocking; here the flag is removed and the state is read only from console logs of an init script.
 Usage: xvfb-run -a python music_autoplay_44.py <dist>"""
-import asyncio, sys, functools, http.server, threading, json, random
+import asyncio, os, sys, functools, http.server, threading, json, random
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1]; PAGE = 'index.html'; R = []
 def ok(m, c, d=''): R.append(bool(c)); print('PASS' if c else 'FAIL', m, '' if c else json.dumps(d, ensure_ascii=False)[:600])
@@ -16,7 +16,9 @@ setInterval(()=>{try{const m=window.XmasUI&&XmasUI.music;if(!m)return;const b=do
 async def session(pw, port, blocked, pref=None, steps=()):
     args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
             '--autoplay-policy=' + ('document-user-activation-required' if blocked else 'no-user-gesture-required')]
-    b = await pw.chromium.launch(headless=False, ignore_default_args=['--autoplay-policy=no-user-gesture-required'], args=args)
+    # On a workstation the full Chromium binary can run these policy checks off-screen.
+    offscreen = os.environ.get('XT_HEADLESS') == '1'
+    b = await pw.chromium.launch(headless=offscreen, channel='chromium' if offscreen else None, ignore_default_args=['--autoplay-policy=no-user-gesture-required'], args=args)
     ctx = await b.new_context(viewport={'width': 1280, 'height': 800}); out = []
     seed = f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');localStorage.setItem('xmas-tree.v2.prefs',{json.dumps(json.dumps(pref))});}}" if pref else ''
     await ctx.add_init_script(INIT % seed); pg = await ctx.new_page()

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "compare": "node scripts/compare.mjs",
     "build": "node scripts/build.mjs",
     "build:local": "node scripts/build.mjs --local-music --out dist-local",
     "preview": "node scripts/serve.mjs dist",

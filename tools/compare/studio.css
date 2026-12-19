@@ -1,0 +1,68 @@
+:root{color-scheme:dark;--ink:#f3e9d7;--muted:#a1a8ad;--gold:#ffda9a;--line:#e8d7ae32;--bg:#07111ce0;--side:max(19px,env(safe-area-inset-left),env(safe-area-inset-right));font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html,body{height:100%}body{background:#03080d;color:var(--ink);margin:0;overflow:hidden}
+#work,#pending{position:fixed;inset:0;height:100%;width:100%;border:0}
+#pending{display:grid;place-items:center;background:#03080d;color:var(--gold);letter-spacing:.18em;z-index:9;padding:24px}
+[hidden],body.clear .controls{display:none!important}
+button,select,input,a{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:39px;padding:8px 13px;text-align:center;cursor:pointer;text-decoration:none;touch-action:manipulation;line-height:1.4}
+button:hover,a:hover{color:white;background-color:#263338}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.controls{position:fixed;z-index:2;display:flex;align-items:center;gap:8px}
+header,footer{left:var(--side);right:var(--side);justify-content:space-between;pointer-events:none}
+.controls>*{pointer-events:auto}header{top:calc(18px + env(safe-area-inset-top))}
+.stamp{font:16px Georgia,serif;color:#decdb6;letter-spacing:.09em}.stamp span{color:var(--gold);font-size:22px}.stamp i{font-size:13px;color:var(--muted)}
+.seg{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:3px}
+.seg button{background:transparent;color:#b6bdc0;border:0;min-height:35px}
+.seg button[aria-pressed=true]{background:#eed6a8;color:#211f1b}.seg button:hover:not([aria-pressed=true]){background:#ffffff12;color:white}
+.edition,.forms{white-space:nowrap}
+.edition{position:absolute;left:50%;transform:translateX(-50%)}
+footer.controls{flex-direction:row-reverse}
+@media(min-aspect-ratio:14/10) and (min-width:901px){
+  .edition{position:static;transform:none;margin-left:auto}
+}
+.side,.other{top:50%;transform:translateY(-50%);align-items:stretch;flex-direction:column;left:var(--side)}
+.other{right:var(--side);left:auto}.side button,.other button,.other a,#hide{color:#dfd4c3}
+footer{bottom:calc(18px + env(safe-area-inset-bottom));height:43px}
+#meter{color:var(--muted);font:12px/1.6 Consolas,monospace;white-space:pre;pointer-events:none}
+dialog{width:min(410px,95vw);background:#0a121a;border:1px solid var(--line);color:var(--ink);padding:20px 26px;border-radius:14px}
+dialog::backdrop{background:#01060aa3}h1{margin:0;font:22px Georgia,"Songti SC",serif}p{font-size:13px;color:#b6bdc0}
+.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+label :is(select,input:not([type=checkbox])){width:155px;max-width:60%}input[type=checkbox]{width:19px;accent-color:var(--gold);margin:0}.row button{color:var(--gold)}
+#options{max-height:calc(100% - 22px);overflow:auto}
+@media(max-width:390px){#options{padding:12px 14px}.row{gap:4px}.row button{padding:7px}}
+#close{font-size:20px;padding:3px 12px}#speedResult,#readout{color:#b1d3c9}
+@media(max-width:900px),(max-height:580px){
+ :root{--side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));font-size:13px}
+ header{top:calc(9px + env(safe-area-inset-top))}.stamp{display:none}
+ button,a{padding:8px 10px}.edition{position:static;transform:none}.forms{position:static;transform:none}
+ #meter{display:none}header,footer{justify-content:center}footer{bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-aspect-ratio:68/100){
+ .side,.other{flex-direction:row;right:var(--side);justify-content:center;left:var(--side);top:auto;transform:none;gap:5px}
+ .side{bottom:calc(63px + env(safe-area-inset-bottom))}.other{top:calc(61px + env(safe-area-inset-top))}
+}
+@media(min-aspect-ratio:68/100) and (max-aspect-ratio:14/10){
+ .side,.other{top:78px;transform:none}
+ footer.controls{align-items:end;justify-content:space-between}
+ .forms{flex-direction:column}
+ .stamp{display:none}header{justify-content:end}
+}
+@media(min-width:901px) and (max-aspect-ratio:68/100){.stamp{display:none}header,footer.controls{justify-content:center}.edition{position:static;transform:none}.other{top:76px}#meter{display:none}}
+@media(max-width:400px){.other button,.other a{padding-inline:7px}}
+@media(max-width:370px){:root{font-size:12px}button,a{padding:8px 7px}.controls{gap:4px}}
+@media(max-height:540px) and (min-aspect-ratio:1/1){.controls{gap:4px}button,a{padding:5px 8px;min-height:32px}.seg button{min-height:28px}footer{height:36px}}
+/* At short and nearly square sizes, keep the reference camera unobstructed.
+   Stack controls in the four corners without altering the scene viewport. */
+@media (min-aspect-ratio:68/100) and (max-height:580px),
+       (min-aspect-ratio:68/100) and (max-width:900px){
+ :root{--dock:clamp(78px,11vw,93px);--key:clamp(24px,9vh,40px);--edge-top:max(8px,env(safe-area-inset-top));--edge-bottom:max(8px,env(safe-area-inset-bottom))}
+ header.controls,footer.controls,.side,.other{flex-direction:column;align-items:stretch;gap:clamp(3px,1.2vh,8px);width:var(--dock);transform:none;height:auto}
+ header.controls,.side{left:var(--side);right:auto}
+ footer.controls,.other{left:auto;right:var(--side)}
+ header.controls,.other{top:var(--edge-top);bottom:auto}
+ footer.controls,.side{bottom:var(--edge-bottom);top:auto}
+ .controls .seg{position:static;flex-direction:column;transform:none}
+ .controls button,.controls a{padding:2px 0;min-height:var(--key);white-space:nowrap;font-size:clamp(12px,3.8vh,13px)}
+ .controls .seg button{min-height:var(--key)}
+}
+@media(max-height:330px) and (min-aspect-ratio:68/100){
+ :root{--key:min(9vh,calc((100svh - var(--edge-top) - var(--edge-bottom) - 32px) / 9))}
+}

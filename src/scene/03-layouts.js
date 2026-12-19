@@ -44,12 +44,60 @@ const NL=lights.length;
      lights[k++]=[x+(rand2()-0.5)*w,y+(rand2()-0.5)*w*0.8,z+(rand2()-0.5)*w,h,t,si];}});
  for(;k<NL;k++){const fr=window.__fr2[Math.floor(rand2()*window.__fr2.length)];const p=new THREE.Vector3();fp(fr,0.82+0.18*rand2(),p);lights[k]=[p.x,p.y+0.025,p.z,fr.h,rand2(),-1];}}
 
-// ---------- jewels: faceted gems in small clusters (berries of red, a few antique gold, a few clear crystal) ----------
-const jewels=[];{const p=new THREE.Vector3(),o=new THREE.Vector3();const cand=fronds.filter(f=>f.h<0.86&&f.h>0.04).sort(()=>rand()-0.5);const target=LITE?30:44;
- for(const f of cand){if(jewels.length>=target)break;fp(f,0.84+0.1*rand(),p);const c=rand();const col=c<0.62?0:(c<0.84?1:2);
-  const n=1+Math.floor(rand()*(col===0?3.2:2));const big=(0.085+0.06*rand())*(1.15-0.45*f.h);
-  if(jewels.some(j=>j.p.distanceTo(p)<0.75))continue;
-  for(let k=0;k<n&&jewels.length<target;k++){const r=k===0?big:big*(0.45+0.25*rand());o.copy(p);if(k>0)o.add(new THREE.Vector3(rand()-0.5,rand()-0.8,rand()-0.5).normalize().multiplyScalar(big+r*0.9));
-    o.y-=r*0.8;jewels.push({p:o.clone(),r,col,h:f.h,cl:jewels.length});}}}
+// ---------- Branch tips selected against the three garlands, separately for the two tree meshes. ----------
+// [frond index in the visible canopy, distance along it, radius, finish (ruby / gold / ice)].
+// Leave air around the principal rubies in projection, including at the sides of the tree.
+// All searching is done offline. The order also gives particles stable identities during a morph.
+const hooks=LITE?[
+  [186,.98,.172,0], [189,.98,.153,0], [158,.8,.153,0], [115,.92,.14,0],
+  [130,.98,.138,0], [91,.98,.13,0], [63,.98,.124,0], [74,1,.149,0],
+  [52,.98,.144,0], [26,.98,.128,0], [32,1,.137,0], [169,.98,.109,1],
+  [101,1,.102,1], [111,1,.1,1], [67,1,.097,1], [213,.98,.08,2],
+  [118,.98,.08,2], [51,.92,.067,2], [17,.98,.06,2], [193,.92,.117,0],
+  [162,.92,.111,0], [121,.98,.104,0], [64,.98,.086,0], [41,.98,.095,0],
+  [20,.86,.078,0], [196,1,.073,1], [94,.92,.076,1], [38,.86,.058,0],
+  [155,.8,.066,2], [53,1,.052,2]
+]:[
+  [316,.86,.148,0], [242,.98,.137,0], [304,.92,.137,0], [272,.86,.133,0],
+  [211,.98,.129,0], [202,.98,.132,0], [191,.98,.136,0], [146,.98,.136,0],
+  [129,.92,.137,0], [114,1,.131,0], [97,.98,.119,0], [70,.98,.128,0],
+  [39,.98,.124,0], [58,.98,.11,0], [332,.98,.108,1], [248,1,.114,1],
+  [169,.92,.092,1], [77,.98,.093,1], [28,.98,.088,1], [354,.98,.085,2],
+  [279,.86,.079,2], [175,1,.087,2], [95,1,.07,2], [130,.98,.076,2],
+  [349,.98,.113,0], [252,.92,.102,0], [326,1,.109,0], [195,.98,.1,0],
+  [205,.98,.1,0], [149,.92,.096,0], [153,.92,.086,0], [59,1,.088,0],
+  [94,.98,.085,0], [48,.86,.084,0], [363,.92,.075,1], [163,.98,.065,1],
+  [126,.86,.06,1], [55,.98,.057,1], [309,.98,.064,2], [185,1,.053,2],
+  [30,1,.047,2], [310,.98,.074,0], [186,.86,.065,0], [111,.8,.065,1]
+];
+const jewels=hooks.map(([i,s,r,col])=>{
+  const f=window.__fr2[i],p=fp(f,s,new THREE.Vector3());
+  p.y-=r*.94;
+  return {p,r,col,h:f.h};
+});
 const NJ=jewels.length;
+
+// Soft occlusion where a bauble sits against the needles. The field is fixed in
+// object space. Bucket by height once and reuse aF.z (the old pre-frond height,
+// now stored in aT.w), so no extra attribute, draw call or per-frame search.
+{
+  const rows=Array.from({length:28},()=>[]);
+  const row=y=>Math.min(rows.length-1,Math.max(0,Math.floor((y-Y0)*3.5)));
+  for(const {p,r} of jewels){
+    const len=Math.hypot(p.x,p.z);
+    const s={p,inv:1/r,nx:p.x/len,nz:p.z/len};
+    for(let j=row(p.y-r*4);j<=row(p.y+r*4);j++)rows[j].push(s);
+  }
+  for(let i=0;i<NN*4;i+=4){
+    const x=bT[i],y=bT[i+1],z=bT[i+2];
+    let cover=0;
+    for(const {p,inv,nx,nz} of rows[row(y)]){
+      const a=(x-p.x)*inv,b=(z-p.z)*inv;
+      const u=nz*a-nx*b,v=(y-p.y)*inv+.21,w=nx*a+nz*b+.76;
+      const d2=u*u+v*v+w*w*.34;
+      if(d2<12)cover=Math.max(cover,ease(1-d2/12));
+    }
+    bF[i+2]=cover;
+  }
+}
 

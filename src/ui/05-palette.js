@@ -31,13 +31,17 @@ let pal=prefs.palette,custom=prefs.custom;const sws=$('#swatches');
 function presetColours(k){const p=scene.palettes[k];return {body:p.em2,deep:p.em1,light:p.gold,accent:p.ruby};}
 function renderSwatches(){sws.innerHTML=Object.keys(PNAME).map(k=>`<button class="sw" role="radio" data-k="${k}" aria-label="${PNAME[k]}">${constellation(k,presetColours(k))}<span>${PNAME[k]}</span></button>`).join('')
   +`<button class="sw custom" role="radio" data-k="custom" aria-label="自定义配色">${customSymbol(custom||defCustom())}<span>自定义</span></button>`;
-  for(const b of sws.children)b.onclick=()=>setPal(b.dataset.k);markSw();}
+  for(const b of sws.children)b.onclick=()=>{
+    setPal(b.dataset.k);
+    if(compactMenu())previewColours(true);
+  };
+  markSw();}
 const defCustom=()=>{const c=presetColours('emerald');return {body:c.body,light:c.light,accent:c.accent};};
 function markSw(){for(const b of sws.children)b.setAttribute('aria-checked',b.dataset.k===pal);}
 function applyCustom(c){scene.setColors(c);setInk(mixc(c.light,'#ffffff',.55),c.light);
   for(const [id,v] of [['bdBody',c.body],['bdLight',c.light],['bdAcc',c.accent]]){$('#'+id).style.setProperty('--bc',v);}
   $('#cBody').value=c.body;$('#cLight').value=c.light;$('#cAcc').value=c.accent;const cs=sws.querySelector('.custom');if(cs)cs.firstElementChild.outerHTML=customSymbol(c);}
-function setPal(k){if(!scene)return;if(k!=='custom'&&!scene.palettes[k])k='emerald';pal=k;prefs.palette=k;save();markSw();$('#mix').classList.toggle('on',k==='custom');
+function setPal(k){if(!scene)return;if(k!=='custom'&&!scene.palettes[k])k='emerald';pal=k;prefs.palette=k;save();markSw();$('#mix').classList.toggle('on',k==='custom');$('#mix').inert=k!=='custom';
   if(k==='custom'){custom=custom||defCustom();prefs.custom=custom;save();applyCustom(custom);}
   else{scene.setPalette(k);setInk(PINK[k],scene.palettes[k].gold);}}
 for(const [id,key] of [['cBody','body'],['cLight','light'],['cAcc','accent']])$('#'+id).oninput=e=>{custom={...(custom||defCustom()),[key]:e.target.value};prefs.custom=custom;save();applyCustom(custom);};

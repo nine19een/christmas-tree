@@ -43,10 +43,14 @@ const starPtsMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uVH:U.uVH,cGold:PU.
   void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;float sc=length(modelMatrix[0].xyz);
     float type=aS.y;float tw=0.5+0.5*sin(uT*(1.1+aS.x*2.2)+aS.w*40.0);float rad=length(position.xy)/0.52;
     float flow=type>1.5&&type<2.5?pow(0.5+0.5*sin(aS.z*9.0-uT*1.6),6.0):0.0;
-    float sz=(type<0.5?0.026:type<1.5?0.017:type<2.5?0.02:0.014)*(0.7+0.6*aS.w)*sc;gl_PointSize=clamp(sz*uVH/max(0.3,-mv.z),1.0,24.0);
+    float sz=(type<0.5?0.026:type<1.5?0.017:type<2.5?0.02:0.014)*(0.7+0.6*aS.w)*sc;float raw=sz*uVH/max(.3,-mv.z);
+    // On a small screen the two filigree outlines need subpixel coverage.
+    // Fade out before the first point can turn into a bright pin in the intro.
+    gl_PointSize=clamp(raw,type<.5?1.75:1.24,24.);
     vec3 gold=mix(cGold,cWarm,0.4);vec3 hot=mix(gold,vec3(1.0,0.96,0.88),0.6);
-    vC=type<0.5?mix(gold,hot,0.25):type<1.5?gold:type<2.5?hot:mix(gold*0.75,hot,pow(1.0-rad,2.0));
-    vA=(type<0.5?1.05*(0.72+0.28*tw):type<1.5?0.55*(0.6+0.4*tw):type<2.5?0.8*(0.6+0.4*tw)+flow*0.55:(0.22+0.75*pow(1.0-rad,2.2))*(0.6+0.4*tw))+0.15*uPulse;}`,
+    vC=type<0.5?mix(gold,hot,0.25):type<1.5?gold:type<2.5?hot:mix(gold*0.75,hot,pow(max(0.,1.-rad),2.0));
+    vA=(type<0.5?1.05*(0.72+0.28*tw):type<1.5?0.55*(0.6+0.4*tw):type<2.5?0.8*(0.6+0.4*tw)+flow*0.55:(0.22+0.75*pow(max(0.,1.-rad),2.2))*(0.6+0.4*tw))+0.15*uPulse;
+    vA*=smoothstep(.02,.25,sc)*clamp(raw/gl_PointSize,.42,1.);}`,
   fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-0.5;float r=length(q)*2.0;if(r>1.0)discard;
     float core=exp(-r*r*10.0),soft=exp(-r*r*3.5)*0.35;vec3 c=mix(vC,vec3(1.0,0.97,0.9),core*0.7)*(core+soft)*vA;gl_FragColor=vec4(c,1.0);}`});
 STAR_MATS.push(starPtsMat);

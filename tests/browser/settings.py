@@ -31,9 +31,9 @@ async def main():
             await (pg.tap('#bMenu') if touch else pg.click('#bMenu')); await pg.wait_for_timeout(900)
             opened = await pg.evaluate("document.getElementById('ui').classList.contains('menu-open')")
             c = await pg.evaluate(CHECK); await pg.wait_for_timeout(300)
-            f1 = f'/tmp/set40_{name}_a.png'; await pg.screenshot(path=f1)
+            f1 = f'set40_{name}_a.png'; await pg.screenshot(path=f1)
             await pg.evaluate("document.querySelector('.sheet .in').scrollTop=1e5"); await pg.wait_for_timeout(300)
-            f2 = f'/tmp/set40_{name}_b.png'; await pg.screenshot(path=f2); tiles.append((name, f1, f2))
+            f2 = f'set40_{name}_b.png'; await pg.screenshot(path=f2); tiles.append((name, f1, f2))
             # a real touch/click on a song row and a speed button inside the sheet works
             await pg.evaluate("document.querySelector('#spinSeg [data-v=slow]').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(200)
             await (pg.tap('#spinSeg [data-v=slow]') if touch else pg.click('#spinSeg [data-v=slow]'))

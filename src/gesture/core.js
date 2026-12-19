@@ -229,12 +229,14 @@ export class RotationDriver {
     const x = this.fx.filter(s.palm[0], s.t), y = this.fy.filter(s.palm[1], s.t);
     this.size = this.size == null ? s.palmSize : this.size + (s.palmSize - this.size) * c.sizeSmooth;
     if (this.since == null) this.since = s.t;
-    if (!this.prev) { this.prev = { x, y, t: s.t }; this.lastPalm = [x, y]; this.why = 'arming'; return null; }
+    const rawY = s.palm[1];
+    if (!this.prev) { this.prev = { x, y, rawY, t: s.t }; this.lastPalm = [x, y]; this.why = 'arming'; return null; }
     const dt = Math.max(0.008, (s.t - this.prev.t) / 1000);
     // frames too far apart (slow device, stalled inference): motion across the gap is not trusted — re-baseline
-    if (dt * 1000 > c.maxGapMs) { this.prev = { x, y, t: s.t }; this.peak = null; this.wYaw = this.wPitch = 0; this.why = 'gap'; return null; }
+    if (dt * 1000 > c.maxGapMs) { this.prev = { x, y, rawY, t: s.t }; this.peak = null; this.wYaw = this.wPitch = 0; this.why = 'gap'; return null; }
     let vx = (x - this.prev.x) / this.size / dt, vy = (y - this.prev.y) / this.size / dt; // palm lengths / s
-    this.prev = { x, y, t: s.t }; this.lastPalm = [x, y];
+    const rawVy = (rawY - this.prev.rawY) / this.size / dt;
+    this.prev = { x, y, rawY, t: s.t }; this.lastPalm = [x, y];
     const sp = Math.hypot(vx, vy);
     // arming: after the hand appears, rotation waits until it has paused once (the raise into the picture is not a drag).
     // A longer pause (coastPauseMs) also ends a coast: the hand takes the scene back. A short stop at the end of a stroke does
@@ -261,8 +263,12 @@ export class RotationDriver {
     if (Math.abs(vx) > c.axisLock * Math.abs(vy)) vy *= 0.25; else if (Math.abs(vy) > c.axisLock * Math.abs(vx)) vx *= 0.25;
     const acc = Math.min(c.accelMax, 1 + c.accel * Math.max(0, sp - c.accelKnee));
     // fast vertical motion is an arm being raised or dropped: neither pitch nor its small sideways component may turn the scene
-    const pf = clamp01((c.pitchFast * 1.4 - Math.abs(vy)) / (c.pitchFast * 0.4)), yf = Math.abs(vy) > Math.abs(vx) ? pf : 1;
-    if (k > 0 && pf < 1 && Math.abs(vy) > Math.abs(vx)) why = 'arm';
+    // On the first frame of a drop, the smoothed palm is still slow. A fast
+    // sample in the same direction can only close this gate, never drive it.
+    const vertical = Math.abs(vy) > Math.abs(vx);
+    const arm = vertical && vy * rawVy > 0 ? Math.max(Math.abs(vy), .72 * Math.abs(rawVy)) : Math.abs(vy);
+    const pf = clamp01((c.pitchFast * 1.4 - arm) / (c.pitchFast * 0.4)), yf = vertical ? pf : 1;
+    if (k > 0 && pf < 1 && vertical) why = 'arm';
     const cap = w => Math.sign(w) * Math.min(c.maxSpeed, Math.abs(w));   // one speed limit for dragging and coasting
     const wYaw = cap(vx * c.gainYaw * acc * k * eTB * yf), wPitch = vy * c.gainYaw * c.gainPitch * acc * k * pf * eAll;  // rad/s
     this.wYaw = wYaw; this.wPitch = wPitch; this.gain = k * eTB;

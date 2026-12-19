@@ -70,6 +70,7 @@ if (what === 'browser' || what === 'all') {
   py('browser-speeds', 'speeds.py', full);
   py('browser-settings', 'settings.py', full);
   py('browser-ui-layout', 'ui_layout.py', pub);
+  py('browser-mobile-art', 'mobile_art.py', pub);
   py('browser-font', 'font.py', pub);
   // the autoplay suite needs a headed browser: on Linux without a display it runs under xvfb-run
   const headless = process.platform === 'linux' && !process.env.DISPLAY;
@@ -79,10 +80,13 @@ if (what === 'browser' || what === 'all') {
 if (what === 'real' || what === 'all') {
   const chrome = process.env.XT_CHROME || '/usr/bin/google-chrome';
   const assets = join(TMP, 'hand-assets');
-  spawnSync(PY, [join(B, 'real', 'make_hand_assets.py'), assets], { cwd: B, stdio: 'ignore' });
+  const fixtures = spawnSync(PY, [join(B, 'real', 'make_hand_assets.py'), assets], { cwd: B, stdio: 'inherit' });
+  if (fixtures.status !== 0) throw fixtures.error || new Error('Could not generate the test hand samples. Check XT_EMOJI_FONT and the Python test dependencies.');
   const env = { XT_CHROME: chrome };
   run('real-mediapipe', PY, [join(B, 'real', 'real_mediapipe.py'), pub, join(pub, 'vendor'), assets], { cwd: RES, env });
   run('real-preview-smoke', PY, [join(B, 'real', 'preview_smoke.py'), pub, assets], { cwd: RES, env });
+  run('real-art-frames', PY, [join(B, 'real', 'art_frames.py'), pub], { cwd: RES, env });
+  run('real-mobile-art', PY, [join(B, 'mobile_art.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
   run('real-func-three', PY, [join(B, 'func.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
   // timing-sensitive suite under software rendering, small window: informational on slow machines (see docs/DEVELOPMENT.md)
   run('real-gesture-integration-small', PY, [join(B, 'gesture_integration.py'), full], { cwd: RES, env: { ...env, XT_VENDOR: join(full, 'vendor'), XT_THREE: 'real', XT_VIEW: '480x300' } });

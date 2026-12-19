@@ -120,9 +120,18 @@ export class FramePump {
     this.lastMediaTime = mediaTime; this.stats.newFrames++;
     const v = this.video; if (v.readyState < 2 || !v.videoWidth) return;
     if (this.eng.busy) { this.stats.skippedBusy++; return; }                        // one frame in flight, no queue
-    // rate limit on the camera's own clock (mediaTime), so a 30 fps camera really yields 30 Hz
+    // Use deadlines on the camera clock. Starting a new interval at the last actual
+    // frame discards its fractional delay (e.g. 20 Hz on a 30 fps camera becomes
+    // 15 Hz). Allow the 62.5 ms intervals of a 64 Hz timestamp clock at 15 Hz.
     const target = Math.min(this.hz, this.cap(INFERENCE.hz)), hz = this.handPresent ? target : Math.min(target, INFERENCE.idleHz);
-    if ((mediaTime - this.lastSend) * 1000 < 1000 / hz - 4) { this.stats.skippedRate++; return; }
+    const period = 1 / hz;
+    const due = this.rate === hz ? this.nextSample : this.lastSend + period;
+    if (mediaTime >= this.lastSend && mediaTime + .005 < due) { this.stats.skippedRate++; return; }
+    // Drop missed slots after stalls or a clock reset. Never enqueue a camera
+    // frame, and keep at least half a period between consecutive submissions.
+    this.rate = hz;
+    this.nextSample = mediaTime < this.lastSend || mediaTime - due >= period
+      ? mediaTime + period : Math.max(due + period, mediaTime + .5 * period);
     this.lastSend = mediaTime; const now = performance.now();
     const w = INFERENCE.inputW, h = Math.round(w * v.videoHeight / v.videoWidth);
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }

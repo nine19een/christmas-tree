@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03080d">
+<title>圣诞树 · Stage 5.1 对照室</title>
+<link rel="stylesheet" href="studio.css">
+<body tabindex="-1">
+<iframe id="work" title="交互式圣诞树"></iframe>
+<div id="pending" role="status">正在点亮</div>
+<header class="controls">
+  <div class="stamp"><span>✧</span> CHRISTMAS TREE <i>5.1</i></div>
+  <div class="seg edition" role="group" aria-label="版本">
+    <button data-version="old" title="按 1 选择原始版本">5.0 原版</button>
+    <button data-version="a" title="按 2 选择挂饰布局">A 布局</button>
+    <button data-version="ab" title="按 3 选择布局和反光">A+B 反光</button>
+  </div>
+  <button id="hide" title="按 H 隐藏或恢复工具">净屏</button>
+</header>
+<div class="controls side">
+  <button id="play" title="空格键切换播放和定格">定格</button>
+  <button id="home" title="回正并停在统一时间">回正</button>
+  <button id="turn" title="改变 45 度方位">转 45°</button>
+  <button id="tick" title="前进四分之一秒">+0.25 s</button>
+</div>
+<div class="controls other">
+  <a id="open" href="current/" target="_blank" rel="noopener">独立体验 ↗</a>
+  <button id="zoom" title="按 Z 轮换 1× / 2× / 4×，放大后拖动平移">放大</button>
+  <button id="save">存原图</button>
+  <button id="more" aria-haspopup="dialog">对照设置</button>
+</div>
+<footer class="controls">
+  <div class="seg forms" role="group" aria-label="形态">
+    <button data-form="tree">圣诞树</button><button data-form="galaxy">银河</button><button data-form="g1">花环</button><button data-form="g2">冬夜</button><button data-form="g3">纹章</button>
+  </div>
+  <div id="meter" role="status"></div>
+</footer>
+<dialog id="options">
+  <div class="row"><h1>对照设置</h1><button id="close" aria-label="关闭设置">×</button></div>
+  <p id="readout"></p>
+  <label>配色 <select id="color"><option value="emerald">翡翠金</option><option value="midnight">午夜铜</option><option value="frost">霜银</option><option value="rose">香槟玫瑰</option></select></label>
+  <label>画质 <select id="quality"><option value="fine">精致</option><option value="balanced">均衡</option><option value="smooth">流畅</option><option value="1">全密度 · 1×</option><option value="1.5">全密度 · 1.5×</option><option value="1.75">全密度 · 1.75×</option><option value="2">全密度 · 2×</option></select></label>
+  <label>旋转 <select id="spin"><option value="1">标准</option><option value="0.5">慢</option><option value="0">停</option></select></label>
+  <label>沿用 5.0 机位 <input type="checkbox" id="match"></label>
+  <label>飘雪 <input type="checkbox" id="snow" checked></label>
+  <label>定格时刻（秒） <input id="time" type="number" min="0" max="9999" step="0.1"></label>
+  <div class="row"><button id="lock">定位到这一帧</button><button id="speed">性能采样</button></div>
+  <div class="row"><button id="macro" title="回到树的正面，暂停自转，放大到 4 倍观察一轮反光">近看珠光</button><button id="study" title="从统一的正面树形出发，定格在转场后 1.60 秒">树 → 银河中段</button></div>
+  <div class="row"><button id="remember">保存此机位到地址栏</button></div>
+  <p id="speedResult" role="status"></p>
+  <p>拖动旋转。按 1、2、3 对照版本，空格定格。按 Z 轮换 1×、2×、4×，放大后拖动平移，双击还原。按 H 净屏，轻点左上角或再按 H 恢复。回正会定格到统一时间。独立体验可使用手势和音乐。</p>
+  <p>近看珠光会切到正面，停住自转，放大至 4 倍。按 2、3 可在运动中切换材质，回正可恢复全景。</p>
+  <p>“转场中段”从树出发，定格在第 1.60 秒。按 1、2、3 可重现同一帧，+0.25 s 逐段前进。播放、转动或改选形态后退出这次对照。普通播放中切换至 5.0 会重建场景并直达目标。原图不含放大和界面。</p>
+</dialog>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

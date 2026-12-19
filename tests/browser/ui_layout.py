@@ -19,7 +19,7 @@ async def main():
             lay = await pg.evaluate("document.getElementById('ui').dataset.l")
             await pg.evaluate("XmasUI.openOv('guide')"); await pg.wait_for_timeout(700)
             fit = await pg.evaluate("(()=>{const g=document.querySelector('.gtip');const r=g.getBoundingClientRect();return {w:Math.round(r.width),sw:g.scrollWidth,cw:g.clientWidth,inView:r.left>=0&&r.right<=innerWidth}})()")
-            f = f'/tmp/layout_{name}.png'; await pg.screenshot(path=f); shots.append((name, f))
+            f = f'layout_{name}.png'; await pg.screenshot(path=f); shots.append((name, f))
             await pg.evaluate("XmasUI.closeOv();XmasUI._dev||0")
             # gesture status chip with the longest new message
             await pg.evaluate("document.getElementById('stB').textContent='手势识别暂时无法启动';document.getElementById('stS').innerHTML='仍可用鼠标、触屏或键盘体验';document.getElementById('status').classList.add('on')")

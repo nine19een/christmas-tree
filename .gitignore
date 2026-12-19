@@ -2,6 +2,7 @@
 dist/
 dist-local/
 .dev/
+.compare/
 
 # local-only music (licence not confirmed for public distribution; see CREDITS.md)
 music-local/
