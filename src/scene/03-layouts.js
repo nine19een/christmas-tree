@@ -42,7 +42,7 @@ const NL=lights.length;
    for(let m=0;m<n;m++){const d=(m+0.35+0.3*rand2())/n*P.len;while(j<P.pts.length-2&&P.pts[j+1][5]<d)j++;const A=P.pts[j],B=P.pts[j+1];const f=(d-A[5])/Math.max(1e-6,B[5]-A[5]);
      const w=0.035;const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f,z=A[2]+(B[2]-A[2])*f,h=A[3]+(B[3]-A[3])*f,t=A[4]+(B[4]-A[4])*f;
      lights[k++]=[x+(rand2()-0.5)*w,y+(rand2()-0.5)*w*0.8,z+(rand2()-0.5)*w,h,t,si];}});
- for(;k<NL;k++){const fr=window.__fr2[Math.floor(rand2()*window.__fr2.length)];const p=new THREE.Vector3();fp(fr,0.82+0.18*rand2(),p);lights[k]=[p.x,p.y+0.025,p.z,fr.h,rand2(),-1];}}
+ for(;k<NL;k++){const fr=branches[Math.floor(rand2()*branches.length)];const p=new THREE.Vector3();fp(fr,0.82+0.18*rand2(),p);lights[k]=[p.x,p.y+0.025,p.z,fr.h,rand2(),-1];}}
 
 // ---------- Branch tips selected against the three garlands, separately for the two tree meshes. ----------
 // [frond index in the visible canopy, distance along it, radius, finish (ruby / gold / ice)].
@@ -71,7 +71,7 @@ const hooks=LITE?[
   [30,1,.047,2], [310,.98,.074,0], [186,.86,.065,0], [111,.8,.065,1]
 ];
 const jewels=hooks.map(([i,s,r,col])=>{
-  const f=window.__fr2[i],p=fp(f,s,new THREE.Vector3());
+  const f=branches[i],p=fp(f,s,new THREE.Vector3());
   p.y-=r*.94;
   return {p,r,col,h:f.h};
 });

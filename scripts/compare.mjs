@@ -45,7 +45,7 @@ function copyTools() {
 
 mkdirSync(out, { recursive: true });
 buildReference();
-build({ out: current });
+build({ out: current, development: true });
 copyTools();
 console.log('Stage 5.0 verified · ' + ref.slice(0, 7));
 if (!args.includes('--build-only')) {
@@ -61,7 +61,7 @@ if (!args.includes('--build-only')) {
       clearTimeout(timer);
       timer = setTimeout(() => {
         try {
-          writeFileSync(join(current, 'index.html'), assemble().html);
+          writeFileSync(join(current, 'index.html'), assemble({ development: true }).html);
           copyTools();
           console.log('Rebuilt. Reload the comparison.');
         } catch (err) { console.error(err.message); }

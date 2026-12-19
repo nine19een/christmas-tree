@@ -1,8 +1,9 @@
 {
   "name": "gesture-3d-christmas-tree",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "A browser Christmas tree of ninety thousand points of light that answers hand gestures (Three.js + MediaPipe, all on-device).",
+  "description": "An interactive 3D particle Christmas tree with five scenes, touch controls and optional on-device hand tracking.",
+  "homepage": "https://christmas-tree.nine19een.com/",
   "type": "module",
   "engines": {
     "node": ">=18.17"

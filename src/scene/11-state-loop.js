@@ -147,7 +147,9 @@ function update(dt){S.t+=dt;const t=S.t;S.intro=Math.min(1,S.intro+dt/5);
   }
   camera.position.set(aim.x+.1*Math.sin(t*.07)*(1-eg),aim.y+.05*Math.sin(t*.11)*(1-eg),aim.z+d);
   camera.lookAt(aim);
+  /*@dev*/
   if(window.__camOv){const o=window.__camOv;camera.position.set(...o.pos);camera.lookAt(...o.look);}
+  /*@enddev*/
   camera.updateMatrixWorld();subject.updateMatrixWorld(true);camera.getWorldDirection(camDir);
   // star: snapshot -> target, same path family as the particles; always turned towards the viewer with a slow sway
   const [tp,ts]=starTarget(U.uTo.value);const Wst=S.sD+S.sW;const u=clamp01((t-S.sT0)/Wst);const a0=S.sD/Wst;const b=ease(clamp01((u-a0)/(1-a0)));
@@ -177,13 +179,20 @@ function setQuality(q){const pr=Math.max(0.5,Math.min(3,q.pr||1));renderer.setPi
   U.uSparse.value=1-dn;
   body.dgeo.setDrawRange(0,Math.round(NN*dn));emit('quality',{pr,density:dn});}
 let last=performance.now(),manual=false;
+/*@dev*/
 const fpsEl=DEV&&Q.get('fps')==='1'?Object.assign(document.body.appendChild(document.createElement('div')),{className:'note',style:'top:30px'}):null;let fN=0,fT=performance.now();
+/*@enddev*/
 function loop(now){if(!manual){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();
-  if(fpsEl){fN++;if(now-fT>500){fpsEl.textContent=`${(fN*1000/(now-fT)).toFixed(1)} fps · ${LITE?'轻量档':'全量档'} ${NN} 粒子 · ${renderer.getPixelRatio()}x`;fN=0;fT=now;}}}requestAnimationFrame(loop);}
+  /*@dev*/
+  if(fpsEl){fN++;if(now-fT>500){fpsEl.textContent=`${(fN*1000/(now-fT)).toFixed(1)} fps · ${LITE?'轻量档':'全量档'} ${NN} 粒子 · ${renderer.getPixelRatio()}x`;fN=0;fT=now;}}
+  /*@enddev*/
+}requestAnimationFrame(loop);}
 setPal(Q.get('pal')||'emerald');frame();lastPor=por();setSnow(S.snow);
+/*@dev*/
 // probe: read the current local positions of a particle type (verification only)
 function probe(pt,stride=1){const rt=mkRT(pt.W,pt.H);const prev=renderer.getRenderTarget();pt.capMat.uniforms.uMode.value=0;renderer.setRenderTarget(rt);renderer.render(pt.capScene,capCam);
   const buf=new Float32Array(pt.W*pt.H*4);renderer.readRenderTargetPixels(rt,0,0,pt.W,pt.H,buf);renderer.setRenderTarget(prev);rt.dispose();const out=[];for(let i=0;i<pt.n;i+=stride)out.push(buf[i*4],buf[i*4+1],buf[i*4+2],buf[i*4+3]);return out;}
+/*@enddev*/
 loadMasks().then(()=>{buildGreets();
   // intro: seed every particle on the trunk axis and grow the tree from there
   for(const pt of PTS)capture(pt,true);U.uT0.value=0;U.uTo.value=0;U.uSpread.value=6.0;U.uDur.value=2.4;
@@ -197,11 +206,14 @@ loadMasks().then(()=>{buildGreets();
     setQuality,setInsets,info:{lite:LITE,particles:NN,maxPixelRatio:devicePixelRatio},get pixelRatio(){return renderer.getPixelRatio();},
     get greeting(){return isG(S.mode);},canvas:cv};
   emit('ready',{});
+  /*@dev*/
   if(DEV)window.__cap={matchFrame(on){referenceFrame=!!on;},setFinish(v){finish.value=v==='a'?0:1;},manual(v){manual=v;},step(nf,dt){for(let i=0;i<nf;i++)update(dt);draw();},adv(nf,dt){for(let i=0;i<nf;i++)update(dt);},draw,mode:setMode,S,U,set(o){Object.assign(S,o);},pal:setPal,frame,recenter,setSnow,
     view(y,p){S.yaw=y;S.pitch=p;S.vy=0;S.vp=0;S.rc=false;S.last=S.t+1e4;if(isG(S.mode))S.front=0;},spin(vy,vp){S.vy=vy;S.vp=vp;S.rc=false;S.last=S.t;},
     drag(dy,dp){S.drag=true;S.yaw+=dy;S.pitch+=dp;S.last=S.t;},release(){S.drag=false;S.last=S.t;},
     probe(name,stride){return probe(PTS.find(p=>p.name===name),stride);},star(){return star.position.toArray();},
     innerMatrix(){return inner.matrixWorld.elements.slice();},
     g1Clear(){return g1Clear();},starInfo(){const q=new THREE.Quaternion();star.getWorldQuaternion(q);const s=subject.quaternion;return {star:q.toArray(),subject:s.toArray(),local:star.quaternion.toArray(),phi:STARO.phi,pos:star.position.toArray(),scale:star.scale.x};},
-    objs:{glow,star,sky,floorM,snow,bloom,body:body.pts,light:light.pts,jewel:jewel.pts,renderer},counts:{body:NN,emerald:FAM[0].length,gold:FAM[1].length,frost:FAM[2].length,lights:NL,jewels:NJ,floatRT:FT===THREE.FloatType}};window.__ready=true;});
+    objs:{glow,star,sky,floorM,snow,bloom,body:body.pts,light:light.pts,jewel:jewel.pts,renderer},counts:{body:NN,emerald:FAM[0].length,gold:FAM[1].length,frost:FAM[2].length,lights:NL,jewels:NJ,floatRT:FT===THREE.FloatType}};window.__ready=true;
+  /*@enddev*/
+});
 }

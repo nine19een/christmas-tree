@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Repository and build checks (Node.js standard library only).   node scripts/check.mjs [--dist dist]
+// Repository and build checks (Node.js standard library only).   node scripts/check.mjs
 //  1. vendor:   every self-hosted runtime file matches public/vendor/manifest.json (sha256), nothing extra
 //  2. music:    public tracks exist; no non-public track can reach public/ or the Git index
 //  3. build:    a fresh public build contains only public tracks, references no third-party host, has no
-//               leftover Stage file names, and its dev tools stay behind ?dev=1
+//               leftover Stage file names, and no development controls
 //  4. hygiene:  tracked text files contain no credentials or absolute local paths; no tracked file is over 20 MB
 import { readFileSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { build, ROOT } from './build.mjs';
+import { assemble, build, ROOT } from './build.mjs';
 
 let failed = 0;
 const ok = (name, cond, info = '') => { if (!cond) failed++; console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${info ? ' — ' + info : ''}`); };
@@ -57,6 +57,28 @@ if (ls.status === 0) {
   ok('no absolute local paths in tracked text files', !paths.length, paths.join('; '));
 } else console.log('SKIP Git checks (not a Git checkout)');
 
+// Relative links, image sources and heading links used by the public documentation.
+const broken = [];
+const galleries = [];
+const docs = ['README.md', 'README.zh-CN.md', 'CHANGELOG.md', 'CREDITS.md',
+  ...walk(join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(rel)];
+for (const doc of docs) {
+  const body = readFileSync(join(ROOT, doc), 'utf8');
+  for (const [, link] of body.matchAll(/(?:\]\(|(?:src|href)=")([^")\s]+)/g)) {
+    if (/^https?:\/\//.test(link)) continue;
+    const [target, anchor] = link.split('#');
+    const path = join(ROOT, target ? join(dirname(doc), target) : doc);
+    if (!existsSync(path) || (anchor && !readFileSync(path, 'utf8').split('\n').some(line =>
+      /^#+ /.test(line) && line.replace(/^#+ /, '').trim().toLowerCase().replace(/\s+/g, '-') === anchor))) {
+      broken.push(doc + ' → ' + link);
+    }
+  }
+  if (doc.startsWith('README')) galleries.push([...body.matchAll(/<img src="(docs\/images\/[^"]+)"[^>]+alt="[^"]+"/g)].map(m => m[1]));
+}
+ok('relative documentation links and images resolve', !broken.length, broken.join(', '));
+ok('bilingual galleries contain the same six labelled captures',
+  new Set(galleries[0]).size === 6 && JSON.stringify(galleries[0]) === JSON.stringify(galleries[1]));
+
 // ---- 3 · build ----
 const out = join(tmpdir(), `xmas-check-${process.pid}`);
 const { tracks } = build({ out, quiet: true });
@@ -73,8 +95,28 @@ ok('no fetch/import of absolute URLs in the page code', !/(?:fetch|import)\(\s*[
 ok('runtime paths are relative (deployable under any path)', !/["'(]\/vendor\//.test(html) && /"three":"\.\/vendor\//.test(html));
 ok('icons shipped and referenced', ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'].every(f => shipped.includes(`icons/${f}`) && html.includes(`icons/${f}`)));
 ok('no Stage file names left in the page', !/christmas-tree-stage|start\.bat|setup\.bat/.test(html));
-ok('developer tools are gated by ?dev=1', /const DEV=Q0\.get\('dev'\)==='1';const Q=DEV\?Q0:new URLSearchParams\(\);/.test(html) && /Qs\.get\('dev'\)!=='1'/.test(html));
-const sizes = { page: html.length, total: shipped.reduce((s, f) => s + statSync(join(out, f)).size, 0) };
+const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'));
+const cover = 'share/tree-v2.1.jpg';
+const allowed = new Set([
+  'index.html', 'gesture-worker.js', cover, 'icons/favicon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png',
+  ...want.map(([name]) => 'vendor/' + name).filter(f => !/three\.(module|core)\.js$/.test(f)),
+  ...pubFiles.map(p => 'music/' + p),
+]);
+const diff = [...shipped.filter(f => !allowed.has(f)), ...[...allowed].filter(f => !shipped.includes(f))];
+ok('release file inventory matches the public allowlist', !diff.length, diff.join(', '));
+ok('package, lockfile, page and share metadata agree',
+  [lock.version, lock.packages[''].version].every(v => v === pkg.version)
+  && html.includes('name="application-version" content="V' + pkg.version + '"')
+  && html.includes('property="og:url" content="' + pkg.homepage + '"')
+  && html.split(pkg.homepage + cover).length === 3 && !html.includes('{{version}}'));
+ok('public build fixes A+B and has no URL overrides, dev panel, or test hooks',
+  html.includes('const finish={value:1};') && html.includes("setPal(Q.get('pal')||'emerald')")
+  && !/location\.search|window\.__(cap|dev|xmasGesture|camOv)|mountDiag|synthCam|_dev:|setFinish\(|get\('orn'\)|\.devp|\.gdiag|\/\*@(?:end)?dev\*\//.test(html));
+const dev = assemble({ development: true }).html;
+ok('diagnostic build retains opt-in controls and both finishes',
+  ["get('dev')==='1'", "Q.get('orn')==='a'", 'window.__cap', 'window.__dev', 'mountDiag'].every(s => dev.includes(s)));
+const sizes = { page: statSync(join(out, 'index.html')).size, total: shipped.reduce((s, f) => s + statSync(join(out, f)).size, 0) };
 ok('build size within budget (page < 1 MB, site < 60 MB)', sizes.page < 1 << 20 && sizes.total < 60e6, `page ${(sizes.page / 1024).toFixed(0)} KB, site ${(sizes.total / 1048576).toFixed(1)} MB, ${shipped.length} files`);
 rmSync(out, { recursive: true, force: true });
 

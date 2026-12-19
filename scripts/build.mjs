@@ -9,6 +9,7 @@
 //   <out>/vendor/…            self-hosted three.js, MediaPipe Tasks Vision runtime + hand model (from public/vendor)
 //   <out>/music/…             the background-music tracks included in this build
 //   <out>/icons/…             favicon (SVG + 32 px PNG) and the 180 px home-screen icon
+//   <out>/share/…             social preview of the released scene
 //
 // --local-music-dir <dir>  like --local-music, reading the local tracks from <dir>
 // --local-music  also include the non-public tracks found in music-local/ (see src/audio/tracks.json, CREDITS.md).
@@ -32,13 +33,21 @@ export const GESTURE_MODULES = ['params', 'core', 'recognizer', 'diag', 'main'];
 
 const text = f => readFileSync(join(SRC, f), 'utf8').replace(/\r\n/g, '\n');
 // a fragment's first line "//@ …" describes the file and is not part of the page
-const fragment = f => text(f).replace(/^\/\/@[^\n]*\n/, '');
+// Dev-only blocks are ordinary JS in the source. Strip them before resolving
+// imports so the public bundle doesn't even contain the simulator or HUD.
+function fragment(f, development) {
+  const source = text(f).replace(/^\/\/@[^\n]*\n/, '');
+  const body = source.replace(/\/\*@dev\*\/([\s\S]*?)\/\*@enddev\*\//g, (_, code) => development ? code : '');
+  if (/\/\*@(?:end)?dev\*\//.test(body)) throw new Error(`Unbalanced development block in ${f}`);
+  return body;
+}
 
 /** Tiny ES-module bundler for our own relative imports: each module becomes an IIFE on __g. */
-export function bundleGesture(mods = GESTURE_MODULES) {
+export function bundleGesture(development = false) {
+  const mods = GESTURE_MODULES.filter(m => development || m !== 'diag');
   const parts = ['const __g = {};'];
   mods.forEach((m, idx) => {
-    let code = text(`gesture/${m}.js`);
+    let code = fragment(`gesture/${m}.js`, development);
     const exports = [...code.matchAll(/^export (?:const|function|class|async function) (\w+)/gm)].map(x => x[1]);
     code = code.replace(/^import \{([^}]*)\} from '\.\/(\w+)\.js';[ \t]*$/gm, (_, names, mod) => {
       if (!mods.slice(0, idx).includes(mod)) throw new Error(`${m} imports ${mod} before it is bundled`);
@@ -70,21 +79,26 @@ export function selectTracks(localMusic, localMusicDir = join(ROOT, 'music-local
 // same literal style as the hand-written Stage 4.x catalogue
 const tracksLiteral = ts => '[' + ts.map(t => `{id:'${t.id}',title:'${t.title.replace(/'/g, "\\'")}',src:'music/${t.file}'}`).join(',\n  ') + ']';
 
-export function assemble({ localMusic = false, localMusicDir, threeFull = false } = {}) {
+export function assemble({ localMusic = false, localMusicDir, threeFull = false, development = false } = {}) {
   const tracks = selectTracks(localMusic, localMusicDir);
   const ids = new Set(tracks.map(t => t.id));
   const three = `./vendor/three/${THREE_VERSION}/`;
   const importmap = JSON.stringify({ imports: { three: `${three}build/three.module${threeFull ? '' : '.min'}.js`, 'three/addons/': `${three}examples/jsm/` } });
-  let ui = UI_PARTS.map(fragment).join('');
+  const joinParts = files => files.map(f => fragment(f, development)).join('');
+  let ui = joinParts(UI_PARTS);
   if (!ui.includes('/*@tracks*/[]')) throw new Error('track placeholder missing in src/ui');
   ui = ui.replace('/*@tracks*/[]', tracksLiteral(tracks));
   // credits for a track appear only when that track ships with the build
-  const markup = text('ui/markup.html').replace(/<!--@track:([\w-]+)-->([\s\S]*?)<!--\/@track-->/g, (_, id, body) => ids.has(id) ? body : '');
+  const markup = text('ui/markup.html').replaceAll('{{version}}', 'V' + PKG.version)
+    .replace(/<!--@track:([\w-]+)-->([\s\S]*?)<!--\/@track-->/g, (_, id, body) => ids.has(id) ? body : '');
   const poster = 'data:image/jpeg;base64,' + readFileSync(join(SRC, 'assets', 'poster.jpg')).toString('base64');
   const slots = {
     version: `V${PKG.version}`, importmap, poster, ui,
-    scene: SCENE_PARTS.map(fragment).join(''),
-    gesture: bundleGesture(),
+    homepage: PKG.homepage,
+    description: '用手势、触屏或鼠标转动圣诞树，看一颗星穿过银河、花环、冬夜祝福与雪花纹章。',
+    scene: joinParts(SCENE_PARTS),
+    gesture: bundleGesture(development),
+    devPanel: development ? '<script>\n' + text('ui/dev.js') + '</script>' : '',
     'ui/markup.html': markup,
   };
   const html = text('index.html').replace(/\{\{([\w./-]+)\}\}/g, (_, k) => {
@@ -104,8 +118,8 @@ function copyTree(from, to, skip) {
   }
 }
 
-export function build({ out = join(ROOT, 'dist'), localMusic = false, localMusicDir, threeFull = false, quiet = false } = {}) {
-  const { html, tracks } = assemble({ localMusic, localMusicDir, threeFull });
+export function build({ out = join(ROOT, 'dist'), localMusic = false, localMusicDir, threeFull = false, development = false, quiet = false } = {}) {
+  const { html, tracks } = assemble({ localMusic, localMusicDir, threeFull, development });
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
@@ -114,6 +128,8 @@ export function build({ out = join(ROOT, 'dist'), localMusic = false, localMusic
   const unwanted = threeFull ? /three\.(module|core)\.min\.js$/ : /three\.(module|core)\.js$/;
   copyTree(join(ROOT, 'public', 'vendor'), join(out, 'vendor'), p => unwanted.test(p) || p.endsWith(`${sep}manifest.json`));
   copyTree(join(ROOT, 'public', 'icons'), join(out, 'icons'), () => false);
+  mkdirSync(join(out, 'share'), { recursive: true });
+  copyFileSync(join(ROOT, 'public', 'share', 'tree-v2.1.jpg'), join(out, 'share', 'tree-v2.1.jpg'));
   mkdirSync(join(out, 'music'), { recursive: true });
   for (const t of tracks) copyFileSync(t.path, join(out, 'music', t.file));
   if (!quiet) {

@@ -58,6 +58,10 @@ async def main():
             for k, mode in [('g', 'galaxy'), ('1', 'g1'), ('2', 'g2'), ('3', 'g3'), ('t', 'tree')]:
                 await pg.keyboard.press(k); await pg.wait_for_timeout(400)
             ok('keyboard forms still work afterwards', await pg.evaluate('XmasScene.mode') == 'tree')
+            await pg.goto(BASE + '/?dev=1&shot=1&skip=1&hud=1&orn=a&pal=frost&fresh=1')
+            await pg.wait_for_function('!!window.XmasScene && document.getElementById("veil").classList.contains("gone")', timeout=300000)
+            ok('production ignores diagnostic and artwork overrides', await pg.evaluate("""!document.querySelector('.devp,#gdiag')
+                && !window.__cap && !window.__xmasGesture && !window.__dev && !XmasUI._dev && XmasScene.palette === 'emerald'"""))
             ok('every request stays on this site', not external, external[:5])
             ok('no failed requests', not bad, bad[:5])
             ok('no console errors', not errs, errs[:5])

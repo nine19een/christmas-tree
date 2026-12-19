@@ -1,6 +1,6 @@
 # Stage 5.1 · 圣诞树本地艺术对照
 
-正式默认方案为 **A+B**。原来的五形态、星星、四种预设、自定义配色、手势、飘雪、旋转和音乐都能在独立页面使用。对照室和报告不进入正式构建。
+v2.1.0 正式构建固定使用 **A+B**，初始配色为翡翠金。以下调试参数仅对本地开发构建和历史参考页生效。原来的五形态、星星、四种预设、自定义配色、手势、飘雪、旋转和音乐都能在独立页面使用。对照室和报告不进入正式构建。
 
 ## 开始体验
 
@@ -21,7 +21,7 @@ npm run compare -- --open
 | [近看珠光](http://127.0.0.1:5174/?v=ab&detail=1&quality=2) | 放大后自动播放一轮光波，按 2 和 3 热切换 A 与 A+B |
 | [转场中段](http://127.0.0.1:5174/?v=ab&from=tree&form=galaxy&t=12.5&elapsed=1.6&still=1&quality=2) | 从指定姿态开始，经真实形态切换，按 60 Hz 步进至 1.6 秒 |
 
-对照室使用单个场景和开发时钟。独立体验按钮打开所选版本，不保留放大框和采样时刻。正式体验可独立运行 `npm run build` 后运行 `npm run preview`，打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。实际发布只需要 `dist/` 目录。直接双击作品的 index.html 无法正常加载模块和模型。独立视觉报告可以直接双击离线阅读。
+对照室使用单个场景和开发时钟。独立体验按钮打开所选版本，不保留放大框和采样时刻。正式体验可独立运行 `npm run build` 后运行 `npm run preview`，打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。实际发布只需要 `dist/` 目录。直接双击作品的 index.html 无法正常加载模块和模型。历史艺术报告和备份由作者另行归档，不随源码或网站分发。
 
 ## 对照室操作
 
@@ -35,9 +35,9 @@ npm run compare -- --open
 
 ## 版本与还原
 
-保留基线为 `v2.0.0`，完整提交为 `c41786934f19ec9995ca1aed6862c41c11cebba5`。新工作在 `codex/stage-5-1-art` 分支。普通克隆首次构建对照室需要本地存在这次提交、Git 和 tar。工具通过归档导出源文件，使用该提交的构建器生成 `.compare/original/`，并核对入口页面 SHA-256。无需切换分支。
+保留基线为 `v2.0.0`，完整提交为 `c41786934f19ec9995ca1aed6862c41c11cebba5`。Stage 5.1 的验收提交为 `802064a`。普通克隆首次构建对照室需要本地存在这次提交、Git 和 tar。工具通过归档导出源文件，使用该提交的构建器生成 `.compare/original/`，并核对入口页面 SHA-256。无需切换分支。
 
-无 Git 历史的交付 ZIP 已包含 `.compare/original/`。也可单独解压原版源码到其他目录，运行 `npm run build` 和 `npm run preview`。若自行恢复对照室缓存，可将原版构建的完整 dist 内容放入 `.compare/original/`，其中 index.html 的 SHA-256 为 `e1438821b5bca504e40901dd3f2bed9bdc0afba39c665ac6275b638217a370ae`。
+早期 Stage 5.1 完整交付包曾包含 `.compare/original/`。公开发布的静态站点不包含该目录。也可单独解压原版源码到其他目录，运行 `npm run build` 和 `npm run preview`。若自行恢复对照室缓存，可将原版构建的完整 dist 内容放入 `.compare/original/`，其中 index.html 的 SHA-256 为 `e1438821b5bca504e40901dd3f2bed9bdc0afba39c665ac6275b638217a370ae`。
 
 ## 设计与维护
 
@@ -57,7 +57,7 @@ npm run test:browser
 npm run test:real
 ```
 
-依次运行，两组浏览器测试共用临时构建目录。浏览器测试的 Python 环境和准备方式见 [DEVELOPMENT.md](./DEVELOPMENT.md)。真实依赖测试另需 Noto Color Emoji 字体，本次使用 [Google Noto Emoji](https://github.com/googlefonts/noto-emoji/tree/main/fonts) 的 2.047 版，文件 SHA-256 为 `39ee3c587e10e89669b9ff32703261d10d5f9c4dd5ad147b6b5a1c5200591817`。Windows 上 Pillow 缺少 libraqm 时额外安装 fontTools，用同一字体的字形合成手势输入。测试不采集真人画面。
+依次运行，两组浏览器测试共用临时构建目录。浏览器测试的 Python 环境和准备方式见 [DEVELOPMENT.md](./DEVELOPMENT.md)。真实依赖测试另需 Noto Color Emoji 字体，本次使用 [Google Noto Emoji](https://github.com/googlefonts/noto-emoji/blob/60ac8a9e2f287318f0fd667e09208b8a9dd13453/fonts/NotoColorEmoji.ttf) 的 2.047 版，文件 SHA-256 为 `39ee3c587e10e89669b9ff32703261d10d5f9c4dd5ad147b6b5a1c5200591817`。Windows 上 Pillow 缺少 libraqm 时额外安装 fontTools，用同一字体的字形合成手势输入。测试不采集真人画面。
 
 | 环境变量 | 作用 |
 | --- | --- |

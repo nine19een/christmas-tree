@@ -46,7 +46,8 @@ const MOOD={tree:[1.0,0.52,0.4,0.82,2.9,1.0],galaxy:[1.0,0.5,0.38,0.82,2.8,0.45]
 for(const k of ['tree','galaxy','greet']){const v=Q.get('m_'+k);if(v)MOOD[k]=v.split(',').map(Number);}
 const T16={fh:+(Q.get('tfh')||0.6),fw:+(Q.get('tfw')||0.75),lsz:+(Q.get('lsz')||1.35),lsk:+(Q.get('lsk')||0.3),lb0:+(Q.get('lb0')||0.07),lb1:+(Q.get('lb1')||0.5),lg:+(Q.get('lg')||2.2),fb:+(Q.get('fb')||0.07),fsz:+(Q.get('fsz')||1.8),cr:+(Q.get('cr')||0.28),lw:+(Q.get('lw')||0.65),ta:+(Q.get('ta')||0.3),sa:+(Q.get('sa')||0.75)};const F=x=>x.toFixed(4);
 const bT=new Float32Array(NN*4);
-{const NF2=LITE?260:430;const fr=[];
+const branches=[];
+{const NF2=LITE?260:430;const fr=branches;
  for(let i=0;i<NF2;i++){const u=(i+0.5)/NF2;const h=1-Math.pow(u,T16.fh)*0.975;const az=i*2.39996+rand2()*0.25;const L=env(h)*(0.86+0.24*rand2());
    fr.push({h,az,L,out:new THREE.Vector3(Math.cos(az),0,Math.sin(az)),base:new THREE.Vector3(0,Y0+0.15+h*H*0.97,0)});}
  const cw=[];let tot=0;for(const f of fr){tot+=Math.pow(f.L,T16.fw)*(f.h>0.93?0.55:1.0);cw.push(tot);}
@@ -59,5 +60,5 @@ const bT=new Float32Array(NN*4);
    else if(sub===3){h=1-Math.sqrt(rand2())*0.98;const r=env(h)*0.86*Math.sqrt(rand2());const a=rand2()*6.2832;p.set(Math.cos(a)*r,Y0+0.15+h*H*0.96,Math.sin(a)*r);}
    else{h=rand2();const a=rand2()*6.2832,r=0.3*env(h)*Math.sqrt(rand2());p.set(Math.cos(a)*r,Y0+0.15+h*H*0.96,Math.sin(a)*r);}
    bT.set([p.x,p.y,p.z,h],i*4);}
- window.__fr2=fr;}
+}
 

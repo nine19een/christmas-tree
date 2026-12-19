@@ -21,7 +21,9 @@ function migrate(p){if(!p||typeof p!=='object')return {...DEF};
   if(!TRACKS.some(t=>t.id===o.track))o.track=DEF.track;if(typeof o.music!=='boolean')o.music=DEF.music;
   o.volume=Number.isFinite(+o.volume)?Math.max(0,Math.min(1,+o.volume)):DEF.volume;return o;}
 let MIG=false;const prefs=(()=>{try{return migrate(JSON.parse(localStorage.getItem(PKEY)||'null'));}catch(e){return {...DEF};}})();
+/*@dev*/
 if(DEV&&Qs.has('fresh'))Object.assign(prefs,DEF);
+/*@enddev*/
 let saveT=null;
 const flush=()=>{clearTimeout(saveT);saveT=null;try{localStorage.setItem(PKEY,JSON.stringify(prefs));}catch(e){}};
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,200);}

@@ -40,7 +40,10 @@ class H(http.server.BaseHTTPRequestHandler):
         if CTL.get('worker') == 'broken' and p.endswith('gesture-worker.js') and self.headers.get('Sec-Fetch-Dest') == 'worker':
             return self.send(404, b'missing')
         if p.endswith('hand_landmarker.task') and not REALMP: return self.send(200, b'\0' * 4096, 'application/octet-stream')
-        if p.startswith('/_assets/') and os.environ.get('XT_ASSETS'): f = os.path.join(os.environ['XT_ASSETS'], p[len('/_assets/'):])
+        # Never place diagnostic HTML in either release artifact.
+        if p in ('/', '/index.html') and os.environ.get('XT_PROBES') and urllib.parse.parse_qs(u.query).get('dev') == ['1']:
+            f = os.path.join(os.environ['XT_PROBES'], os.path.basename(DIST) + '-probe.html')
+        elif p.startswith('/_assets/') and os.environ.get('XT_ASSETS'): f = os.path.join(os.environ['XT_ASSETS'], p[len('/_assets/'):])
         elif p.startswith('/_src/'): f = os.path.join(TESTS, '..', '..', 'src', p[len('/_src/'):])
         elif p.startswith('/_tests/'): f = os.path.join(TESTS, p[len('/_tests/'):])
         else: f = MAP.get(p) or (os.path.join(VENDOR, p[len('/vendor/'):]) if VENDOR and p.startswith('/vendor/') else os.path.join(DIST, p.lstrip('/')))

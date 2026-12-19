@@ -8,16 +8,17 @@
 //            WASM and model, worker and main-thread fallback, camera lifecycle, no third-party requests, and the
 //            production artifact served by scripts/serve.mjs with the deployment headers (preview_smoke.py)
 //
-// Builds two test sites under tests/.tmp/:
-//   dist-public  exactly what `npm run build` produces (public tracks only)
-//   dist-full    + the local-only track; if music-local/ has no file, a TEST-ONLY stand-in is used
-//                (a copy of a public track under the local file name) so the 3-track music tests can run
+// Test sites under tests/.tmp/:
+//   dist-public   exactly what npm run build produces
+//   dist-full     also allows optional local music (all three tracks currently ship)
+//   *-probe.html  served only by the test harness for explicit diagnostic requests
+//   art-preview   instrumented local site for the frame checks
 // Results: tests/results/<suite>.txt and summary.json (git-ignored).
 // Environment: PYTHON (default python3 / python), XT_CHROME (Chrome for the real suites, default /usr/bin/google-chrome).
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { build, ROOT } from '../scripts/build.mjs';
+import { assemble, build, ROOT } from '../scripts/build.mjs';
 
 const T = join(ROOT, 'tests');
 const TMP = join(T, '.tmp');
@@ -43,13 +44,22 @@ function run(name, cmd, args, opt = {}) {
 
 function sites() {
   const pub = build({ out: join(TMP, 'dist-public'), quiet: true });
-  // local-only track: real file if present, otherwise a TEST-ONLY stand-in
+  // Only create the stand-in if the catalogue actually marks original.mp3 local.
   let musicDir = join(ROOT, 'music-local');
-  if (!existsSync(join(musicDir, 'original.mp3'))) {
+  const catalogue = JSON.parse(readFileSync(join(ROOT, 'src', 'audio', 'tracks.json'), 'utf8'));
+  if (catalogue.tracks.some(t => t.file === 'original.mp3' && !t.public)
+      && !existsSync(join(musicDir, 'original.mp3'))) {
     musicDir = join(TMP, 'music-local-standin'); mkdirSync(musicDir, { recursive: true });
     copyFileSync(join(ROOT, 'public', 'music', 'silent-night.mp3'), join(musicDir, 'original.mp3'));
   }
   const full = build({ out: join(TMP, 'dist-full'), localMusic: true, localMusicDir: musicDir, quiet: true });
+  // The test server alone can route opt-in diagnostics to these separate pages.
+  for (const [dir, localMusic] of [['dist-public', false], ['dist-full', true]]) {
+    const { html } = assemble({ development: true, localMusic, localMusicDir: musicDir });
+    writeFileSync(join(TMP, dir + '-probe.html'), html);
+  }
+  process.env.XT_PROBES = TMP;
+  build({ out: join(TMP, 'art-preview'), development: true, quiet: true });
   console.log(`test sites: dist-public [${pub.tracks.map(t => t.id)}] · dist-full [${full.tracks.map(t => t.id)}]${musicDir.includes('standin') && full.tracks.some(t => !t.public) ? ' (stand-in local track)' : ''}`);
 }
 
@@ -85,10 +95,10 @@ if (what === 'real' || what === 'all') {
   const env = { XT_CHROME: chrome };
   run('real-mediapipe', PY, [join(B, 'real', 'real_mediapipe.py'), pub, join(pub, 'vendor'), assets], { cwd: RES, env });
   run('real-preview-smoke', PY, [join(B, 'real', 'preview_smoke.py'), pub, assets], { cwd: RES, env });
-  run('real-art-frames', PY, [join(B, 'real', 'art_frames.py'), pub], { cwd: RES, env });
+  run('real-art-frames', PY, [join(B, 'real', 'art_frames.py'), join(TMP, 'art-preview')], { cwd: RES, env });
   run('real-mobile-art', PY, [join(B, 'mobile_art.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
   run('real-func-three', PY, [join(B, 'func.py'), pub], { cwd: RES, env: { ...env, XT_VENDOR: join(pub, 'vendor'), XT_THREE: 'real' } });
-  // timing-sensitive suite under software rendering, small window: informational on slow machines (see docs/DEVELOPMENT.md)
+  // Timing-sensitive suite under software rendering. See docs/DEVELOPMENT.md.
   run('real-gesture-integration-small', PY, [join(B, 'gesture_integration.py'), full], { cwd: RES, env: { ...env, XT_VENDOR: join(full, 'vendor'), XT_THREE: 'real', XT_VIEW: '480x300' } });
 }
 writeFileSync(join(RES, 'summary.json'), JSON.stringify({ when: new Date().toISOString(), suites: summary }, null, 2));

@@ -7,8 +7,12 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const root=$('#ui'),Qs=new URLSearchParams(location.search);
-const DEV=Qs.get('dev')==='1',SHOT=DEV&&Qs.has('shot');
+const root=$('#ui');
+let SHOT=false;
+/*@dev*/
+const Qs=new URLSearchParams(location.search),DEV=Qs.get('dev')==='1';
+SHOT=DEV&&Qs.has('shot');
+/*@enddev*/
 const MODES=['tree','galaxy','g1','g2','g3'];
 const FORMS={
   tree:{zh:'圣诞树',en:'Tree',key:'T',g:'握拳',gk:'fist'},

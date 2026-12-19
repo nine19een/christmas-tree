@@ -21,7 +21,10 @@ window.XmasGesture={
 window.XmasUI={camOn,camOff,setPreview,sheet,openOv,closeOv,setImm,setPalette:setPal,setQuality:setQ,setSnow,setSpin,setSnowSpeed,pickTrack,toggleMusic,setMusic(on){on?playMusic():pauseMusic();},whisper,hint,
   get state(){return {camera:cam,preview,hand,mode:curMode,palette:pal,quality:q,tier,immersive:imm,prefs:{...prefs}};},
   get music(){return {state:mState,pref:prefs.music,track:prefs.track,volume:vol,gain,src:au.getAttribute('src')||'',paused:au.paused,el:au.volume,time:au.currentTime,loop:au.loop,unlockArmed};},
+  /*@dev*/
   _dev:DEV?{camFail,veilState,unveil,teach,status,frameInsets,clear(){stEl.classList.remove('on');wh.classList.remove('on');},
     force(sel,on=true){for(const e of $$(sel))e.classList.toggle('force',on);},drag(on){dragged=on;},
-    music(on){root.classList.toggle('playing',on);bMus.setAttribute('aria-pressed',on);},tier:applyTier,autoStep,custom(c){custom=c;prefs.custom=c;setPal('custom');}}:null};
+    music(on){root.classList.toggle('playing',on);bMus.setAttribute('aria-pressed',on);},tier:applyTier,autoStep,custom(c){custom=c;prefs.custom=c;setPal('custom');}}:null
+  /*@enddev*/
+};
 })();

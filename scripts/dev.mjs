@@ -22,7 +22,7 @@ function stamp() {      // newest mtime under the watched folders (polling: work
   return t;
 }
 function rebuild() {
-  try { build({ out: OUT, localMusic: !a.includes('--public'), threeFull: true }); }
+  try { build({ out: OUT, localMusic: !a.includes('--public'), threeFull: true, development: true }); }
   catch (e) { console.error('build failed:', e.message); }
 }
 

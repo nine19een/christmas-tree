@@ -3,8 +3,9 @@ dist/
 dist-local/
 .dev/
 .compare/
+.vercel/
 
-# local-only music (licence not confirmed for public distribution; see CREDITS.md)
+# optional private tracks and original masters (see CREDITS.md)
 music-local/
 # original audio sources for tools/assets/prepare_audio.py
 music-originals/

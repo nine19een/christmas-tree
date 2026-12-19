@@ -10,7 +10,7 @@ const layout = read('03-layouts');
 const start = layout.indexOf('const hooks=');
 if(start<0) throw new Error('Cannot find the hook layout');
 const init = read('02-tree')+'\n'+layout.slice(0,start);
-const make = new Function('THREE','scene','window','LITE','Q',init+'\nreturn {fr:window.__fr2,fp,lights,env,TP}');
+const make = new Function('THREE','scene','window','LITE','Q',init+'\nreturn {fr:branches,fp,lights,env,TP}');
 const current = new Function('LITE',layout.slice(start,layout.indexOf('const jewels=hooks'))+'\nreturn hooks;');
 const rad=Math.PI/180, sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,clamp=n=>min(1,max(0,n)),pow2=x=>x*x
 let seed=51257,rand=()=>(seed=seed*16807%2147483647)/2147483647

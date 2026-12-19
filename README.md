@@ -1,88 +1,80 @@
 [中文](README.zh-CN.md) / **ENG**
 
-# Gesture 3D Christmas Tree · V2.0
+# Gesture 3D Christmas Tree
 
-A Christmas tree of ninety thousand points of light that answers your hands, in the browser. Make a fist and the
-lights gather into a tree. Open your hand and they spread into a spiral galaxy. Hold up one, two or three fingers
-for three different greetings. Every point stays itself the whole time; it only changes place.
+[Open the tree](https://christmas-tree.nine19een.com/) · [What's new in v2.1.0](CHANGELOG.md)
 
-> **Status:** `v2.0.0`, live at [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/). Tested on
-> desktop, Android and iPhone. V1 is in the history (last V1 commit `dd0408c`).
+Make a fist to gather the lights into a tree. Open your hand to send them spiralling into a galaxy. Follow the star through three Christmas greetings, or drag to see the lights catch on the baubles.
 
-## Features
+<p align="center">
+  <a href="docs/images/emerald.jpg"><img src="docs/images/emerald.jpg" width="49%" alt="Emerald Gold · a star above red baubles and a gold garland"></a>
+  <a href="docs/images/midnight.jpg"><img src="docs/images/midnight.jpg" width="49%" alt="Midnight Copper · warm lights on a dark blue tree"></a>
+</p>
 
-- **Five forms, one particle system.** The tree, a spiral galaxy, the wreath greeting "Merry / Christmas", a winter-night greeting and a snowflake crest. Every transition starts from wherever each particle is, so a change can be interrupted at any moment, from any angle.
-- **Hand gestures, on your device.** MediaPipe Hand Landmarker runs in a Web Worker, with an automatic main-thread fallback.
-  - Gestures are confirmed with a short hold, so a passing hand does not trigger them.
-  - Moving your hand turns the scene, with inertia and suppression of the hand's swing back.
-  - Inference slows down automatically on slower devices.
-- **Mouse, touch and keyboard too.** Drag to turn the scene, or click the forms on the left. The keys:
+*Emerald Gold and Midnight Copper. Select any image to see the full render.*
 
-  | Key | Action |
-  |---|---|
-  | `T` `G` `1` `2` `3` | Forms |
-  | `C` | Gestures on/off |
-  | `V` | Camera preview |
-  | `M` | Music |
-  | `S` | Snow |
-  | `R` | Recenter |
-  | `I` | Immersive mode |
-  | `F` | Fullscreen |
-  | `H` | Guide |
+## Five shapes, one set of particles
 
-- **Settings.**
-  - Four palettes (翡翠金 emerald gold, 霜银 frost silver, 香槟玫瑰 champagne rose, 午夜铜 midnight copper), plus a custom three-colour palette.
-  - Quality: automatic, smooth, balanced or fine. Changes apply live, without a reload.
-  - Idle spin and snowfall speed.
-  - Background music with volume control: three tracks; see [CREDITS.md](CREDITS.md).
-- **Responsive.** Desktop, portrait phone and landscape phone layouts, with a static poster when WebGL 2 is not available.
+Select a dot along the edge of the screen, use the keyboard, or turn on the camera and hold a gesture briefly. Once the shape changes, you can lower your hand. Choose another shape mid-flight and the particles continue from their current positions.
 
-## Privacy
+| Shape | Gesture | Key |
+| --- | --- | :---: |
+| Christmas Tree | Fist | `T` |
+| Spiral Galaxy | Open palm | `G` |
+| Wreath | One finger | `1` |
+| Winter Night | Two fingers | `2` |
+| Snow Crest | Three fingers | `3` |
 
-- The camera is **off** until you turn gestures on, and its state is never remembered.
-- Video frames are processed on your device, in a Web Worker. No image or landmark leaves the browser.
-- Every file comes from this site: three.js, the MediaPipe runtime and model, fonts and music. There are no CDNs, no Google services, no analytics and no cookies.
-- The gesture runtime and model (about 23 MB, roughly 10 MB compressed in transfer) are downloaded only when you first turn gestures on.
-- `localStorage` keeps only your visual and music preferences.
+<p align="center">
+  <a href="docs/images/galaxy.jpg"><img src="docs/images/galaxy.jpg" width="49%" alt="Spiral Galaxy · a bright core and curved arms"></a>
+  <a href="docs/images/wreath.jpg"><img src="docs/images/wreath.jpg" width="49%" alt="Wreath · a bow and a two-line Christmas greeting"></a>
+</p>
+<p align="center">
+  <a href="docs/images/winter.jpg"><img src="docs/images/winter.jpg" width="49%" alt="Winter Night · glowing letters in falling snow"></a>
+  <a href="docs/images/snowflake.jpg"><img src="docs/images/snowflake.jpg" width="49%" alt="Snow Crest · a six-pointed crystal ringed with lettering"></a>
+</p>
 
-## Run it locally
+## Look around
 
-You need Node.js 18.17 or newer. There are no npm dependencies to install.
+- **Rotate** by dragging with a mouse or one finger, or move your hand in the camera view. Double-click, double-tap or press `R` to return to the front.
+- **Choose a palette.** Start with Emerald Gold, try Frost Silver, Champagne Rose or Midnight Copper, or set separate colours for the body, lights and accents. On phones you can see the scene while choosing colours.
+- **Set the pace.** Adjust idle rotation, snowfall, music and volume in settings. The browser may wait for a tap or click before playing audio. Switch between automatic quality and three manual levels without reloading.
+- **Shortcuts** include `C` for hand tracking, `V` for the camera preview, `M` for music, `S` for snow, `I` for immersive mode, `F` for fullscreen where available, and `H` for the guide.
 
-```bash
+## Browser and privacy
+
+Use a modern browser with WebGL 2. Smaller viewports start with a lighter particle layout. Without WebGL 2 the page displays a still image.
+
+The camera is optional and starts off on each visit. It needs permission and HTTPS or localhost. Turning it on loads the hand model and WebAssembly runtime from the same site. Video and hand landmarks stay in the browser. Turning it off releases the camera. Mouse, touch and keyboard work without permission.
+
+The app saves appearance and music preferences in `localStorage`. It uses no analytics or third-party asset requests.
+
+## Run locally
+
+Node.js 18.17 or newer is enough for the site. All runtime assets are in the repository.
+
+```sh
 git clone https://github.com/nine19een/christmas-tree.git
 cd christmas-tree
-npm run dev          # http://127.0.0.1:5173/   (add ?dev=1 for developer tools)
+npm run dev
 ```
 
-```bash
-npm run build        # static site in dist/
-npm run preview      # serve dist/ at http://127.0.0.1:4173/
-npm test             # unit tests + repository checks
+Open [the development server](http://127.0.0.1:5173/). For a production preview, stop it and run
+
+```sh
+npm test
+npm run build
+npm run preview
 ```
 
-The camera works on `localhost`. Other devices need HTTPS, for example a Vercel Preview Deployment. Browser test
-suites, deployment and asset tools are described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Open [the preview](http://127.0.0.1:4173/). Deploy only the contents of `dist/` over HTTPS. The [development guide](docs/DEVELOPMENT.md) covers browser tests and the [local comparison tool](docs/STAGE-5.1.md). See the [release checklist](docs/RELEASE.md) for deployment.
 
-## Tech stack
+## How it works
 
-- **Rendering:** three.js 0.182.0 (WebGL 2): custom GLSL point sprites, float-texture capture for transitions, UnrealBloom.
-- **Hand tracking:** MediaPipe Tasks Vision 1.3.0 (WASM), Hand Landmarker float16 model, with geometric finger classification and a confirmation state machine on top.
-- **Interface:** plain HTML, CSS and JavaScript, with no framework.
-- **Tooling:** Node.js scripts using only the standard library for the build, dev server and checks; Python and Playwright for the browser tests.
+Three.js, custom GLSL and bloom draw the scene. Each bauble samples nearby lights on its garland, so the highlights follow the wave of light as you rotate. MediaPipe Hand Landmarker runs in a Web Worker with a main-thread fallback. The interface uses plain HTML, CSS and JavaScript. See the [architecture](docs/ARCHITECTURE.md).
 
-The runtime files are committed in `public/vendor/` and pinned by SHA-256 in `public/vendor/manifest.json`, so
-builds need no network access. The project layout and module map are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The first version used React Three Fiber. V2 rebuilt the scene around a shared particle system. [v2.1.0](CHANGELOG.md) refines the ornaments, greetings and phone layouts.
 
 ## Licence
 
-The code and the project's own assets are released under the [MIT License](LICENSE). Third-party components
-(three.js, MediaPipe and its model, typefaces, the Kevin MacLeod recordings) keep their own licences, listed in
-[CREDITS.md](CREDITS.md). The "Last Christmas" track is not covered by the MIT License: the composition belongs to its
-rights holders.
-
-## History
-
-V1 (Christmas 2025) was a React and React Three Fiber scene with photos and MediaPipe Hands. V2.0 is a ground-up
-rebuild focused on art quality, with gestures that work reliably. It ran from visual prototypes, through interface,
-gesture and art stages, to this engineering release. See [CHANGELOG.md](CHANGELOG.md).
+The [MIT License](LICENSE) covers the code and original project assets. See [credits and music rights](CREDITS.md) for the libraries, model, fonts and recordings. Kevin MacLeod's two recordings are credited under CC BY 4.0. The piano performance of *Last Christmas* is by nine19een. The underlying composition by George Michael remains with its rights holders and is outside the MIT licence.

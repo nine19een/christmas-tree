@@ -7,7 +7,22 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="description" content="一棵由九万颗光点组成、会回应手势的圣诞树。">
+<meta name="description" content="{{description}}">
+<meta name="author" content="nine19een">
+<meta name="application-version" content="{{version}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Gesture 3D Christmas Tree · 手势粒子圣诞树">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{homepage}}">
+<meta property="og:image" content="{{homepage}}share/tree-v2.1.jpg">
+<meta property="og:image:width" content="2304">
+<meta property="og:image:height" content="1536">
+<meta property="og:image:alt" content="翡翠金圣诞树，星顶下方的红色挂饰映出金色灯串">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gesture 3D Christmas Tree">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="{{homepage}}share/tree-v2.1.jpg">
 <title>Christmas Tree · Gesture 3D</title>
 <style>
 /* Gesture 3D Christmas Tree {{version}} — assembled by scripts/build.mjs from src/ (see docs/ARCHITECTURE.md) */
@@ -25,8 +40,7 @@
 <script>window.__POSTER="{{poster}}";</script>
 <script>
 {{ui}}</script>
-<script>
-{{ui/dev.js}}</script>
+{{devPanel}}
 <script type="module">
 // ---- gesture recognition (bundled from src/gesture/*.js) ----
 {{gesture}}

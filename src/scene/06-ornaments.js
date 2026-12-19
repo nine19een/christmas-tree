@@ -1,5 +1,8 @@
 //@ ornaments: suspended grain shell (A) and reflected garland (A+B)
-const finish={value:Q.get('orn')==='a'?0:1};
+const finish={value:1};
+/*@dev*/
+if(Q.get('orn')==='a')finish.value=0;
+/*@enddev*/
 
 // Project the local string of bulbs onto the bauble, not onto the screen. Pick its nearest
 // real bulb and two neighbours on that same strand once at load, no per-frame CPU search.

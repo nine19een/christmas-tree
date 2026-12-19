@@ -1,6 +1,6 @@
 # Credits and third-party licences
 
-Everything listed here is served from this site itself. No third-party CDN, font service or Google storage is
+Runtime resources are served from the same origin as the page. No third-party CDN, font service or Google storage is
 contacted while the page runs. The project's own licence status is described in the [README](README.md#licence).
 
 ## Runtime libraries and model (`public/vendor/`)
@@ -49,6 +49,7 @@ The page credits both tracks in **About** (title, author and a licence link). Th
 
 - The file was made from the author's own recording (V1 `src/assets/bgm.mp3`) with `tools/assets/prepare_audio.py`, using the same conversion and loudness steps as above.
 - Only the recording is the author's. Publishing a performance of a protected song can need a licence for the composition (mechanical and public-performance rights), depending on where and how it is published. The author decided to publish it on this non-commercial site (2026-12-10).
+- The MIT licence does not grant rights to the underlying composition. This release makes no additional grant for redistribution of the recording.
 - About credits it as "Last Christmas · 作者版本 · 沿用 V1 版本配乐".
 
 The build still supports local-only tracks: mark a track `"public": false` in `src/audio/tracks.json` and keep its file
@@ -74,4 +75,4 @@ Chorus and Cardo, files in `tools/assets/fonts/`) and `tools/assets/make_ui_font
 ## Images
 
 `src/assets/poster.jpg` is the static fallback picture shown without WebGL 2. It is a render of this project's own
-scene. The site icons in `public/icons/` were drawn for this project (MIT).
+scene. The six [gallery images](docs/images) and the [share image](public/share/tree-v2.1.jpg) are captures of the approved A+B renderer. Only the share image is copied to the site. The site icons in `public/icons/` were drawn for this project (MIT).

@@ -1,72 +1,80 @@
 **中文** / [ENG](README.md)
 
-# Gesture 3D Christmas Tree · V2.0
+# Gesture 3D Christmas Tree · 手势粒子圣诞树
 
-一棵由九万颗光点组成、会回应手势的圣诞树，在浏览器里运行。握拳，光点聚成一棵树；张开手，散作一条螺旋银河；伸出一、二、三根手指，送出三种祝福。每一颗光点始终是它自己，只是换了位置。
+[在线体验](https://christmas-tree.nine19een.com/) · [v2.1.0 更新记录](CHANGELOG.md)
 
-> **当前状态：** `v2.0.0`，已上线 [christmas-tree.nine19een.com](https://christmas-tree.nine19een.com/)，已在电脑、安卓和 iPhone 上实测。V1 保留在 Git 历史中（最后一个 V1 提交为 `dd0408c`）。
+握拳，灯光聚成一棵圣诞树。张开手掌，树上的光点舒展成螺旋银河。跟随那颗星，依次点亮三种圣诞祝福。轻轻转动树身，还能看到金色光波掠过彩珠的瞬间。
 
-## 功能
+<p align="center">
+  <a href="docs/images/emerald.jpg"><img src="docs/images/emerald.jpg" width="49%" alt="翡翠金 · 星顶与金色灯串下的红珠"></a>
+  <a href="docs/images/midnight.jpg"><img src="docs/images/midnight.jpg" width="49%" alt="午夜铜 · 深蓝枝叶间的暖铜色灯光"></a>
+</p>
 
-- **五种形态，同一套粒子：**
-  - 圣诞树、螺旋银河、花环祝福 “Merry / Christmas”、冬夜祝福、雪花纹章。
-  - 每次转场都从粒子当前所在的位置出发，任何时刻、任何视角都可以中途打断。
-- **手势识别在本机完成：**
-  - MediaPipe Hand Landmarker 在 Web Worker 中运行，Worker 不可用时自动退回主线程。
-  - 手势需要短暂停留才会确认，手只是路过不会误触发。
-  - 移动手可以旋转画面，带惯性，也会抑制收手时的回摆。
-  - 设备较慢时自动降低推理频率。
-- **也支持鼠标、触屏和键盘：**
-  - 拖动旋转，或点击左侧光点切换形态。
-  - 快捷键：`T` `G` `1` `2` `3` 切换形态，`C` 手势，`V` 画面，`M` 音乐，`S` 飘雪，`R` 复位，`I` 沉浸，`F` 全屏，`H` 指南。
-- **设置：**
-  - 配色：翡翠金、霜银、香槟玫瑰、午夜铜四套预设，另有一套可自定义的三色配色。
-  - 画质：自动、流畅、均衡、精致，切换时即时生效，不刷新页面。
-  - 自转速度和飘雪速度。
-  - 背景音乐：可调音量，共三首曲目，见 [CREDITS.md](CREDITS.md)。
-- **响应式布局：** 适配桌面、手机竖屏和手机横屏；不支持 WebGL 2 时显示静态海报。
+*左为翡翠金，右为午夜铜。点击任一画面可查看原图。*
 
-## 隐私
+## 同一群光点，五种形态
 
-- 开启手势之前摄像头**不会打开**，开启状态也不会被记住。
-- 画面只在本机的 Web Worker 中处理，图像和手部关键点都不会离开浏览器。
-- three.js、MediaPipe 运行库和模型、字体、音乐全部来自本站。不使用第三方 CDN，不访问 Google 服务，没有统计分析，不使用 Cookie。
-- 手势运行库和模型（约 23 MB，压缩传输约 10 MB）只在第一次开启手势时下载。
-- `localStorage` 只保存画面和音乐偏好。
+点击屏幕边缘的光点，按快捷键，或开启摄像头并短暂保持手势。形态切换后就可以放下手。转场途中随时可以改选，粒子会从当下的位置飞向新形态。
+
+| 形态 | 手势 | 按键 |
+| --- | --- | :---: |
+| 圣诞树 | 握拳 | `T` |
+| 螺旋银河 | 张开手掌 | `G` |
+| 花环祝福 | 伸出一根手指 | `1` |
+| 冬夜祝福 | 伸出两根手指 | `2` |
+| 雪花纹章 | 伸出三根手指 | `3` |
+
+<p align="center">
+  <a href="docs/images/galaxy.jpg"><img src="docs/images/galaxy.jpg" width="49%" alt="螺旋银河 · 明亮星核和弧形旋臂"></a>
+  <a href="docs/images/wreath.jpg"><img src="docs/images/wreath.jpg" width="49%" alt="花环祝福 · 蝴蝶结下的两行花体字"></a>
+</p>
+<p align="center">
+  <a href="docs/images/winter.jpg"><img src="docs/images/winter.jpg" width="49%" alt="冬夜祝福 · 飘雪中的发光字"></a>
+  <a href="docs/images/snowflake.jpg"><img src="docs/images/snowflake.jpg" width="49%" alt="雪花纹章 · 字环中的六角冰晶"></a>
+</p>
+
+## 换个角度看
+
+- **旋转与复位**　用鼠标或单指拖动，也可以在镜头前移动手掌。双击、轻点两下或按 `R` 回到正面。
+- **配色**　默认翡翠金，另有霜银、香槟玫瑰和午夜铜。自定义配色可以分别调整主体、光和点缀。在手机上选色时，画面会保持可见。
+- **节奏与画质**　在设置中调整自转、飘雪、曲目和音量。部分浏览器需要先点一下页面才能播放音乐。自动画质与三档手动画质可随时切换。
+- **更多快捷键**　`C` 开关手势，`V` 切换摄像头预览，`M` 音乐，`S` 飘雪，`I` 沉浸模式，`F` 全屏（需浏览器支持），`H` 操作指南。
+
+## 浏览器与隐私
+
+建议使用支持 WebGL 2 的现代浏览器。较小的视口会在首次加载时采用轻量粒子布局。WebGL 2 不可用时显示静态画面。
+
+每次进入页面，摄像头默认关闭。在 HTTPS 或 localhost 下主动开启并授权后，页面会从本站加载手势模型和 WebAssembly 运行库。视频画面和手部关键点只在浏览器内处理，关闭手势即释放摄像头。拒绝授权也能用鼠标、触屏和键盘操作。
+
+应用仅用 `localStorage` 保存画面与音乐偏好。运行资源由本站提供，页面没有接入统计服务。
 
 ## 本地运行
 
-需要 Node.js 18.17 或更高版本。项目没有 npm 依赖，不需要 `npm install`。
+使用 Node.js 18.17 或更新版本。运行所需的资源已随仓库提供，无需另装 npm 依赖。
 
-```bash
+```sh
 git clone https://github.com/nine19een/christmas-tree.git
 cd christmas-tree
-npm run dev          # 打开 http://127.0.0.1:5173/ （加 ?dev=1 打开开发工具）
+npm run dev
 ```
 
-```bash
-npm run build        # 生成静态站点到 dist/
-npm run preview      # 在 http://127.0.0.1:4173/ 预览 dist/
-npm test             # 单元测试 + 仓库检查
+打开[本地开发页面](http://127.0.0.1:5173/)。若要体验正式构建，可以停止开发服务，再运行以下命令。
+
+```sh
+npm test
+npm run build
+npm run preview
 ```
 
-在 `localhost` 上可以直接使用摄像头；用其他设备访问需要 HTTPS，例如 Vercel 的 Preview Deployment。浏览器测试、部署和素材工具见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
+打开[正式构建预览](http://127.0.0.1:4173/)。部署时只将 `dist/` 内的文件发布到 HTTPS 站点。浏览器测试见[开发指南](docs/DEVELOPMENT.md)，另有[本地艺术对照工具](docs/STAGE-5.1.md)和[发布清单](docs/RELEASE.md)。
 
-## 技术栈
+## 技术与沿革
 
-- **渲染：** three.js 0.182.0（WebGL 2），自定义 GLSL 点精灵，用浮点纹理捕捉粒子状态来实现转场，UnrealBloom 泛光。
-- **手部追踪：** MediaPipe Tasks Vision 1.3.0（WASM）加 Hand Landmarker float16 模型，在此基础上做几何手指分类和确认状态机。
-- **界面：** 原生 HTML、CSS、JavaScript，不使用框架。
-- **工具：**
-  - 构建、开发服务器和检查脚本只用 Node.js 标准库。
-  - 浏览器测试使用 Python + Playwright。
+场景使用 Three.js、自定义 GLSL 着色器和辉光效果。每颗光粒凝珠采样附近的灯串，转动视角时，珠面高光会随灯串光波一起移动。MediaPipe Hand Landmarker 优先在 Web Worker 中运行，必要时回退到主线程。界面使用原生 HTML、CSS 和 JavaScript。详见[架构说明](docs/ARCHITECTURE.md)。
 
-运行所需的文件已提交在 `public/vendor/` 中，每个文件的 SHA-256 记录在 `public/vendor/manifest.json`，因此构建过程不需要联网。目录结构和模块说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+初版采用 React Three Fiber。V2 围绕共享粒子系统重写了场景，[v2.1.0](CHANGELOG.md) 进一步打磨了挂饰、祝福形态和手机布局。
 
-## 许可
+## 许可证与署名
 
-代码和项目自有素材以 [MIT 许可证](LICENSE) 发布。第三方组件（three.js、MediaPipe 及其模型、字体、Kevin MacLeod 的录音）各自适用其许可证，见 [CREDITS.md](CREDITS.md)。《Last Christmas》这首曲目不在 MIT 许可范围内，曲子的版权归原权利人。
-
-## 历史
-
-V1 完成于 2025 年圣诞，是一个用 React 和 React Three Fiber 制作、带照片功能、使用 MediaPipe Hands 的场景。V2.0 是一次彻底重建，以美术质量和可靠的手势为目标，先后经过视觉原型、界面、手势、美术各阶段，最后完成这次工程化收尾。详见 [CHANGELOG.md](CHANGELOG.md)。
+代码与项目原创资源采用 [MIT 许可证](LICENSE)。第三方组件、模型、字体和音乐的许可边界详见[署名与版权说明](CREDITS.md)。两首 Kevin MacLeod 的录音按 CC BY 4.0 署名。《Last Christmas》的钢琴演奏录音来自 nine19een，George Michael 创作的原曲版权归相应权利人所有，不在 MIT 授权范围内。

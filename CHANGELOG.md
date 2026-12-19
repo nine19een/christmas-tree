@@ -1,13 +1,23 @@
 # Changelog
 
+## 2.1.0 · 2026-12-19
+
+- The baubles sit in darker gaps between branches. A passing wave on the garland now leaves a moving reflection on their curved surfaces.
+- Emerald Gold opens the scene. The four presets and the three-colour editor carry through all five shapes.
+- Refined the wreath's bow and lettering, the balance of the snow crest and the legibility of the winter greeting. The spiral galaxy uses more of the available height on portrait screens.
+- Separated the title and toolbar on narrow screens. The mobile palette picker keeps the scene in view.
+- Kept the [local art comparison](docs/STAGE-5.1.md) for maintainers. Public builds omit the diagnostic UI, calibration overrides and camera simulator.
+- When WebGL 2 is unavailable, the page now displays its poster without attempting to start the renderer.
+- Added bilingual galleries and sharing metadata, release file checks, mobile layout tests and deterministic rendering checks. The three public recordings and their [credits](CREDITS.md) are unchanged.
+
 ## 2.0.0 · 2026-12-13
 
-First final V2.0 release, live at christmas-tree.nine19een.com and tested by hand on desktop, Android and iPhone.
+The first stable V2 release was tested by hand on desktop, Android and iPhone. These results apply to v2.0.0.
 
 - MIT License for the code and the project's own assets (third-party items and the "Last Christmas" composition excluded; see README and CREDITS).
 - Site icon: a small emerald-and-gold tree with a star (`public/icons/`: SVG favicon, 32 px PNG, 180 px home-screen icon).
 - "Last Christmas" ships again as the third track. The recording is the author's own piano performance (see `CREDITS.md`); the About credit reads "作者版本 · 沿用 V1 版本配乐".
-- V2 is live on `main` and at christmas-tree.nine19een.com.
+- V2 went live on `main` and at christmas-tree.nine19een.com.
 - Fix: hand gestures did nothing on iPhone. Camera frames were told apart and paced only by the video's `mediaTime`; when a browser reports a camera `mediaTime` that never advances (reproduced in Chromium by freezing it; the likely iOS Safari behaviour), no frame ever reached the model. The frame pump now falls back to the presented-frame counter and the page clock after three stuck frames. Browsers whose `mediaTime` advances behave exactly as before.
 - Developer HUD: `?dev=1&hud=1` opens the gesture diagnostics at load (phones have no D key), with video state, frame clock and user agent.
 
